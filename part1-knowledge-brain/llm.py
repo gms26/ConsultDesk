@@ -7,8 +7,10 @@ Unified LLM Client for Part 1 (Knowledge Brain).
 Logs every model call (provider, model, tokens, time taken, cost estimate) to SQLite.
 """
 
+import base64
 import os
 from pathlib import Path
+import re
 import time
 import httpx
 from dotenv import load_dotenv
@@ -55,12 +57,12 @@ def get_provider_status() -> dict:
         "gemini": {
             "configured": _is_real_key(os.getenv("GEMINI_API_KEY")),
             "mode": "real" if _is_real_key(os.getenv("GEMINI_API_KEY")) else "missing_key",
-            "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            "model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         },
         "groq": {
             "configured": _is_real_key(os.getenv("GROQ_API_KEY")),
             "mode": "real" if _is_real_key(os.getenv("GROQ_API_KEY")) else "missing_key",
-            "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         },
     }
 
@@ -115,15 +117,36 @@ def _call_claude(prompt: str, system: str, dummy_fallback: str | None = None) ->
     }
 
 
+def _post_with_429_retry(url: str, *, headers: dict, json: dict, timeout: float = 45.0) -> httpx.Response:
+    """Retry HTTP 429 rate limits briefly before raising an error."""
+    for attempt in range(3):
+        resp = httpx.post(url, headers=headers, json=json, timeout=timeout)
+        if resp.status_code != 429 or attempt == 2:
+            return resp
+        retry_after = resp.headers.get("retry-after", "")
+        wait_s = 5.0 * (attempt + 1)
+        m = re.search(r"try again in\s+([0-9.]+)s", resp.text, re.I)
+        if m:
+            wait_s = max(float(m.group(1)) + 1.5, 3.0)
+        elif retry_after.replace(".", "", 1).isdigit():
+            wait_s = max(float(retry_after) + 1.0, 3.0)
+        time.sleep(min(wait_s, 30.0))
+    return resp
+
+
 def _call_gemini(prompt: str, system: str) -> dict:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     if not _is_real_key(api_key):
         raise ValueError("GEMINI_API_KEY is missing in .env. Please add it or switch provider.")
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    resp = httpx.post(
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    resp = _post_with_429_retry(
         url,
+        headers={
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json",
+        },
         json={
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -131,7 +154,8 @@ def _call_gemini(prompt: str, system: str) -> dict:
         },
         timeout=45.0,
     )
-    resp.raise_for_status()
+    if not resp.is_success:
+        raise RuntimeError(f"Gemini API error ({resp.status_code}): {resp.text[:400]}")
     data = resp.json()
     candidates = data.get("candidates", [])
     parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
@@ -149,11 +173,11 @@ def _call_gemini(prompt: str, system: str) -> dict:
 
 def _call_groq(prompt: str, system: str) -> dict:
     api_key = os.getenv("GROQ_API_KEY", "").strip()
-    model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     if not _is_real_key(api_key):
         raise ValueError("GROQ_API_KEY is missing in .env. Please add it or switch provider.")
 
-    resp = httpx.post(
+    resp = _post_with_429_retry(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {api_key}",
@@ -169,7 +193,8 @@ def _call_groq(prompt: str, system: str) -> dict:
         },
         timeout=45.0,
     )
-    resp.raise_for_status()
+    if not resp.is_success:
+        raise RuntimeError(f"Groq API error ({resp.status_code}): {resp.text[:400]}")
     data = resp.json()
     text = data["choices"][0]["message"]["content"].strip()
     usage = data.get("usage", {})
@@ -236,4 +261,77 @@ def generate_text(
             "cost_estimate_usd": cost,
             "is_dummy": raw["is_dummy"],
         },
+    }
+
+
+def describe_image_with_gemini(
+    *,
+    image_bytes: bytes,
+    mime_type: str,
+    article_title: str,
+    nearby_heading: str,
+) -> dict:
+    """Describe a Brilliant Directories screenshot using Gemini multimodal vision."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    if not _is_real_key(api_key):
+        raise ValueError("GEMINI_API_KEY is missing in .env for vision sample.")
+
+    prompt = (
+        f"This screenshot belongs to the Brilliant Directories help article '{article_title}'"
+        + (f" under section '{nearby_heading}'" if nearby_heading else "")
+        + ". Describe what UI menu, button, setting, or steps are visible in 1-2 clear sentences."
+    )
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    start = time.perf_counter()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    resp = httpx.post(
+        url,
+        headers={
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json",
+        },
+        json={
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": prompt},
+                        {"inlineData": {"mimeType": mime_type, "data": b64}},
+                    ],
+                }
+            ],
+            "generationConfig": {"temperature": 0.2},
+        },
+        timeout=45.0,
+    )
+    if not resp.is_success:
+        raise RuntimeError(f"Gemini Vision API error ({resp.status_code}): {resp.text[:400]}")
+    data = resp.json()
+    candidates = data.get("candidates", [])
+    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+    text = "".join(p.get("text", "") for p in parts).strip()
+    usage = data.get("usageMetadata", {})
+    in_tok = int(usage.get("promptTokenCount", 300))
+    out_tok = int(usage.get("candidatesTokenCount", _estimate_tokens(text)))
+    duration_ms = int((time.perf_counter() - start) * 1000)
+    cost = _estimate_cost("gemini", in_tok, out_tok, False)
+
+    db.log_model_call(
+        endpoint="/vision/sample",
+        provider="gemini",
+        model=model,
+        input_tokens=in_tok,
+        output_tokens=out_tok,
+        total_tokens=in_tok + out_tok,
+        duration_ms=duration_ms,
+        cost_estimate_usd=cost,
+        is_dummy=False,
+    )
+    return {
+        "description": text,
+        "provider": "gemini",
+        "model": model,
+        "duration_ms": duration_ms,
+        "total_tokens": in_tok + out_tok,
     }

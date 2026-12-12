@@ -44,8 +44,8 @@ export function getConfig() {
     anthropicApiKey: (process.env.ANTHROPIC_API_KEY || "").trim(),
     claudeModel: process.env.CLAUDE_MODEL || "claude-sonnet-4-20250514",
     geminiApiKey: (process.env.GEMINI_API_KEY || "").trim(),
-    geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     groqApiKey: (process.env.GROQ_API_KEY || "").trim(),
-    groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
   };
 }

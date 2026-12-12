@@ -8,6 +8,7 @@ Unified LLM Client for Part 3 (Meeting to Scope).
 
 import os
 from pathlib import Path
+import re
 import time
 from typing import Any
 import httpx
@@ -39,12 +40,12 @@ def get_provider_status() -> dict[str, Any]:
         "gemini": {
             "configured": _is_real_key(os.getenv("GEMINI_API_KEY")),
             "mode": "real" if _is_real_key(os.getenv("GEMINI_API_KEY")) else "missing_key",
-            "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            "model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         },
         "groq": {
             "configured": _is_real_key(os.getenv("GROQ_API_KEY")),
             "mode": "real" if _is_real_key(os.getenv("GROQ_API_KEY")) else "missing_key",
-            "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         },
     }
 
@@ -97,15 +98,35 @@ def _call_claude(prompt: str, system: str, dummy_fallback: str | None = None) ->
     }
 
 
+def _post_with_429_retry(url: str, *, headers: dict[str, str], json: dict[str, Any], timeout: float = 60.0) -> httpx.Response:
+    """Retry HTTP 429 rate limits briefly while failing loudly on all other errors."""
+    for attempt in range(3):
+        resp = httpx.post(url, headers=headers, json=json, timeout=timeout)
+        if resp.status_code != 429 or attempt == 2:
+            return resp
+        wait_s = 5.0 * (attempt + 1)
+        m = re.search(r"try again in\s+([0-9.]+)s", resp.text, re.I)
+        if m:
+            wait_s = max(float(m.group(1)) + 1.5, 3.0)
+        elif resp.headers.get("retry-after", "").replace(".", "", 1).isdigit():
+            wait_s = max(float(resp.headers["retry-after"]) + 1.0, 3.0)
+        time.sleep(min(wait_s, 30.0))
+    return resp
+
+
 def _call_gemini(prompt: str, system: str) -> dict[str, Any]:
     api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
-    model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     if not _is_real_key(api_key):
         raise ValueError("GEMINI_API_KEY is missing in .env. Please add it or switch provider.")
 
-    url: str = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    resp = httpx.post(
+    url: str = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    resp = _post_with_429_retry(
         url,
+        headers={
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json",
+        },
         json={
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -113,7 +134,8 @@ def _call_gemini(prompt: str, system: str) -> dict[str, Any]:
         },
         timeout=60.0,
     )
-    resp.raise_for_status()
+    if not resp.is_success:
+        raise RuntimeError(f"Gemini API error ({resp.status_code}): {resp.text[:400]}")
     data: dict[str, Any] = resp.json()
     candidates: list[dict[str, Any]] = data.get("candidates", [])
     parts: list[dict[str, Any]] = candidates[0].get("content", {}).get("parts", []) if candidates else []
@@ -131,11 +153,11 @@ def _call_gemini(prompt: str, system: str) -> dict[str, Any]:
 
 def _call_groq(prompt: str, system: str) -> dict[str, Any]:
     api_key: str = os.getenv("GROQ_API_KEY", "").strip()
-    model: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     if not _is_real_key(api_key):
         raise ValueError("GROQ_API_KEY is missing in .env. Please add it or switch provider.")
 
-    resp = httpx.post(
+    resp = _post_with_429_retry(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {api_key}",
@@ -151,7 +173,8 @@ def _call_groq(prompt: str, system: str) -> dict[str, Any]:
         },
         timeout=60.0,
     )
-    resp.raise_for_status()
+    if not resp.is_success:
+        raise RuntimeError(f"Groq API error ({resp.status_code}): {resp.text[:400]}")
     data: dict[str, Any] = resp.json()
     text: str = str(data["choices"][0]["message"]["content"]).strip()
     usage: dict[str, Any] = data.get("usage", {})

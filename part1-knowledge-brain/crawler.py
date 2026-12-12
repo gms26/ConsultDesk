@@ -523,9 +523,11 @@ def sync_articles(
 
 def sample_vision_screenshots(limit: int = 5) -> dict:
     """
-    Download and inspect ONLY a small capped sample of screenshots (<= 10)
-    for vision testing, caching results in data/vision_cache.json.
+    Download and describe ONLY a small capped sample of screenshots (<= 10)
+    using Gemini Vision, caching results in data/vision_cache.json.
     """
+    import llm
+
     db.init_db()
     capped = max(1, min(int(limit), 10))
     candidates = db.get_sample_images(limit=capped)
@@ -538,11 +540,12 @@ def sample_vision_screenshots(limit: int = 5) -> dict:
             cache = {}
 
     results: list[dict] = []
-    with httpx.Client(headers=HEADERS, timeout=10.0, follow_redirects=True) as http:
+    with httpx.Client(headers=HEADERS, timeout=12.0, follow_redirects=True) as http:
         for row in candidates:
             img_url = row["image_url"]
-            if img_url in cache:
-                results.append(cache[img_url])
+            cached_entry = cache.get(img_url)
+            if cached_entry and cached_entry.get("vision_provider") == "gemini" and cached_entry.get("gemini_description"):
+                results.append(cached_entry)
                 continue
 
             downloaded = download_article_images(
@@ -551,6 +554,26 @@ def sample_vision_screenshots(limit: int = 5) -> dict:
                 client=http,
             )
             local_path = downloaded[0].get("local_path", "") if downloaded else ""
+            img_file = IMAGES_DIR / local_path if local_path else None
+            gemini_desc = ""
+            vision_model = ""
+            vision_err = ""
+
+            if img_file and img_file.exists():
+                ext = img_file.suffix.lower()
+                mime = "image/jpeg" if ext in {".jpg", ".jpeg"} else "image/webp" if ext == ".webp" else "image/png"
+                try:
+                    vres = llm.describe_image_with_gemini(
+                        image_bytes=img_file.read_bytes(),
+                        mime_type=mime,
+                        article_title=row["article_title"],
+                        nearby_heading=row.get("nearby_heading", ""),
+                    )
+                    gemini_desc = vres["description"]
+                    vision_model = vres["model"]
+                except Exception as exc:
+                    vision_err = str(exc)
+
             entry = {
                 "article_id": row["article_id"],
                 "article_url": row["article_url"],
@@ -559,12 +582,13 @@ def sample_vision_screenshots(limit: int = 5) -> dict:
                 "nearby_heading": row.get("nearby_heading", ""),
                 "alt_text": row.get("alt_text", ""),
                 "local_path": local_path,
-                "vision_note": (
-                    f"Cached screenshot under '{row.get('nearby_heading') or row['article_title']}': "
-                    f"{row.get('alt_text', '')}"
-                ),
+                "vision_provider": "gemini" if gemini_desc else "error",
+                "vision_model": vision_model,
+                "gemini_description": gemini_desc,
+                "error": vision_err,
             }
-            cache[img_url] = entry
+            if gemini_desc:
+                cache[img_url] = entry
             results.append(entry)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)

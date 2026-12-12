@@ -51,6 +51,11 @@ def _estimate_cost(provider: str, in_tok: int, out_tok: int) -> float:
     return round((in_tok * in_rate + out_tok * out_rate) / 1_000_000, 6)
 
 
+def _sanitize_error(err: Any) -> str:
+    txt = str(err or "")
+    return re.sub(r"([?&]key=)[^&\s\"']+", r"\1REDACTED", txt)
+
+
 def _record(
     *,
     test_id: str,
@@ -78,21 +83,34 @@ def _record(
         "duration_ms": duration_ms,
         "tokens": tokens,
         "cost_estimate_usd": round(cost_estimate_usd, 6),
-        "error": error,
+        "error": _sanitize_error(error),
     }
+
+
+def _post_with_rate_limit_retry(client: httpx.Client, url: str, payload: dict[str, Any]) -> httpx.Response:
+    for attempt in range(3):
+        resp = client.post(url, json=payload)
+        msg = resp.text[:400] if resp.status_code >= 400 else ""
+        if resp.status_code == 429 or "429" in msg or "rate limit" in msg.lower():
+            if attempt < 2:
+                time.sleep(8.0 * (attempt + 1))
+                continue
+        return resp
+    return resp
 
 
 def eval_part1(client: httpx.Client, provider: str) -> list[dict[str, Any]]:
     cases = json.loads((EVAL_DIR / "part1_questions.json").read_text(encoding="utf-8"))
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if provider == "gemini" else os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if provider == "gemini" else os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     rows: list[dict[str, Any]] = []
 
     for c in cases:
         t0 = time.perf_counter()
         try:
-            resp = client.post(
+            resp = _post_with_rate_limit_retry(
+                client,
                 f"{PART1_URL}/ask",
-                json={"question": c["question"], "provider": provider, "limit": 3},
+                {"question": c["question"], "provider": provider, "limit": 3},
             )
             ms = int((time.perf_counter() - t0) * 1000)
             if resp.status_code != 200:
@@ -189,18 +207,21 @@ def eval_part2(
     emails = json.loads(emails_path.read_text(encoding="utf-8"))
     labels_list = json.loads(labels_path.read_text(encoding="utf-8"))
     labels = {x["id"]: x for x in labels_list}
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if provider == "gemini" else os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if provider == "gemini" else os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     rows: list[dict[str, Any]] = []
 
     for em in emails:
+        if provider == "groq":
+            time.sleep(3.0)
         lbl = labels.get(em["id"], {})
         true_type = str(lbl.get("true_type", "")).lower()
         true_prio = str(lbl.get("true_priority", "")).lower()
         t0 = time.perf_counter()
         try:
-            resp = client.post(
+            resp = _post_with_rate_limit_retry(
+                client,
                 f"{PART2_URL}/api/inbox/analyze",
-                json={**em, "provider": provider},
+                {**em, "provider": provider},
             )
             ms = int((time.perf_counter() - t0) * 1000)
             d = resp.json()
@@ -263,7 +284,7 @@ def eval_part2(
 
 def eval_part3(client: httpx.Client, provider: str) -> list[dict[str, Any]]:
     checks = json.loads((EVAL_DIR / "part3_checks.json").read_text(encoding="utf-8"))
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if provider == "gemini" else os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if provider == "gemini" else os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     rows: list[dict[str, Any]] = []
 
     base_check = next(c for c in checks if c["scenario"] == "baseline")
@@ -296,12 +317,15 @@ def eval_part3(client: httpx.Client, provider: str) -> list[dict[str, Any]]:
     fu_err = base_err
     fu_ms = 0
     if not base_err and base_res.get("run_id"):
+        if provider == "groq":
+            time.sleep(20.0)
         client.post(f"{PART3_URL}/runs/{base_res['run_id']}/action", json={"action": "approve"})
         t1 = time.perf_counter()
         try:
-            r3 = client.post(
+            r3 = _post_with_rate_limit_retry(
+                client,
                 f"{PART3_URL}/generate",
-                json={
+                {
                     "meeting_id": f"eval-{provider}-m3",
                     "client_name": "Eval Client",
                     "followup_of": f"eval-{provider}-m1",
@@ -325,10 +349,13 @@ def eval_part3(client: httpx.Client, provider: str) -> list[dict[str, Any]]:
     long_err = base_err
     long_ms = 0
     if not base_err:
+        if provider == "groq":
+            time.sleep(20.0)
         try:
-            rl = client.post(
+            rl = _post_with_rate_limit_retry(
+                client,
                 f"{PART3_URL}/generate",
-                json={
+                {
                     "meeting_id": f"eval-{provider}-long",
                     "client_name": "Eval Client",
                     "transcript": long_tr,
@@ -508,7 +535,7 @@ def main() -> None:
     args = parser.parse_args()
 
     all_results: list[dict[str, Any]] = []
-    with httpx.Client(timeout=45.0) as client:
+    with httpx.Client(timeout=120.0) as client:
         for prov in ["gemini", "groq"]:
             all_results.extend(eval_part1(client, prov))
             all_results.extend(eval_part2(client, prov, Path(args.part2_emails), Path(args.part2_labels)))

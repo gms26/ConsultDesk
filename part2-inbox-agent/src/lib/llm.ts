@@ -17,6 +17,20 @@ function estimateTokens(text: string): number {
   return text ? Math.max(1, Math.ceil(text.length / 4)) : 0;
 }
 
+async function fetchWith429Retry(url: string, init: RequestInit): Promise<Response> {
+  let res = await fetch(url, init);
+  for (let attempt = 0; attempt < 2 && res.status === 429; attempt += 1) {
+    const bodyText = await res.text();
+    const match = bodyText.match(/try again in\s+([0-9.]+)s/i);
+    const waitMs = match
+      ? Math.min(Math.max((Number(match[1]) + 1.5) * 1000, 3000), 25000)
+      : 5000 * (attempt + 1);
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    res = await fetch(url, init);
+  }
+  return res;
+}
+
 export async function generateText(params: {
   prompt: string;
   system: string;
@@ -100,10 +114,13 @@ export async function generateText(params: {
       );
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.geminiModel}:generateContent?key=${cfg.geminiApiKey}`;
-    const res = await fetch(url, {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.geminiModel}:generateContent`;
+    const res = await fetchWith429Retry(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "x-goog-api-key": cfg.geminiApiKey,
+        "content-type": "application/json",
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: params.system }] },
         contents: [{ role: "user", parts: [{ text: params.prompt }] }],
@@ -150,7 +167,7 @@ export async function generateText(params: {
       );
     }
 
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const res = await fetchWith429Retry("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${cfg.groqApiKey}`,
