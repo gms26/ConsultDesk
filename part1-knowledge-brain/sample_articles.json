@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000558357-can-i-send-a-mass-email-campaign-using-brilliant-directories-",
+    "article_id": "5000558357",
+    "title": "Can I Send A Mass Email Campaign Using Brilliant Directories?",
+    "headings": ["Can I Send A Mass Email Campaign Using Brilliant Directories?"],
+    "text_content": "The built-in email system in Brilliant Directories is designed for emailing active members who have opted in to receive newsletters and transactional notifications such as signup confirmations, credit card notices, and lead emails.",
+    "images": []
+  },
+  {
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000558401-how-to-import-categories-via-csv-file",
+    "article_id": "5000558401",
+    "title": "How To Import Categories Via CSV File",
+    "headings": ["How To Import Categories Via CSV File", "Upload CSV"],
+    "text_content": "To import top-level, sub, and sub-sub categories via CSV file, go to Member Categories in the Admin area, download the sample CSV template, format your category columns, and upload the CSV file.",
+    "images": [
+      {
+        "article_id": "5000558401",
+        "image_url": "https://s3.amazonaws.com/cdn.freshdesk.com/data/helpdesk/attachments/production/12074693982/original/QORGDzC_aYpnRbZBCdD-Mnr1BdDKdexnWA.png",
+        "alt_text": "Import Categories via CSV upload screen in Brilliant Directories Admin",
+        "nearby_heading": "Upload CSV"
+      }
+    ]
+  },
+  {
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000558475-how-to-import-members-via-csv-file",
+    "article_id": "5000558475",
+    "title": "How To Import Members Via CSV File",
+    "headings": ["How To Import Members Via CSV File", "Import Template"],
+    "text_content": "Navigate to Members > Search Members > Actions > Import Members via CSV File. Download the template, keep row 1 headers, remove explanation rows 2-4, avoid mixing name with first_name/last_name, and upload the CSV.",
+    "images": [
+      {
+        "article_id": "5000558475",
+        "image_url": "https://s3.amazonaws.com/cdn.freshdesk.com/data/helpdesk/attachments/production/12186370639/original/OcC1SJc3czBgn6AkYOQRZiOlP7NcjIvdrQ.png",
+        "alt_text": "The Conflicting Data Error pop-up shown when an import file has both a name column and first_name/last_name columns.",
+        "nearby_heading": "Import Template"
+      }
+    ]
+  },
+  {
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000673830-finance-payment-settings-setting-up-a-payment-gateway",
+    "article_id": "5000673830",
+    "title": "Finance » Payment Settings - Setting Up A Payment Gateway",
+    "headings": ["Setting Up A Payment Gateway", "Stripe"],
+    "text_content": "To accept recurring membership payments, go to Finance > Payment Settings in the Admin area, select Stripe as your active payment gateway, enter your Stripe publishable/secret keys, and configure your Stripe webhook endpoint.",
+    "images": []
+  },
+  {
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000559800-how-to-access-webmail-through-the-admin-area",
+    "article_id": "5000559800",
+    "title": "How To Access Webmail Through the Admin Area",
+    "headings": ["How To Access Webmail Through the Admin Area"],
+    "text_content": "Open Emails > Email Accounts in the Brilliant Directories Admin area and click Launch Webmail next to your connected domain mailbox.",
+    "images": []
+  }
+]

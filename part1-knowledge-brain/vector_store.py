@@ -200,3 +200,19 @@ def query_chunks(query: str, n_results: int = 6) -> list[dict]:
 def count_chunks() -> int:
     with _CHROMA_LOCK:
         return _get_collection().count()
+
+
+def clear_collection() -> None:
+    """Delete and recreate the Chroma collection (used when switching sample <-> full mode)."""
+    global _COLLECTION
+    with _CHROMA_LOCK:
+        CHROMA_DIR.mkdir(parents=True, exist_ok=True)
+        client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+        try:
+            client.delete_collection(name=COLLECTION_NAME)
+        except Exception:
+            pass
+        _COLLECTION = client.get_or_create_collection(
+            name=COLLECTION_NAME,
+            metadata={"hnsw:space": "cosine"},
+        )

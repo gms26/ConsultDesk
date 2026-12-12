@@ -95,10 +95,27 @@ def health() -> dict:
     db.init_db()
     counts = db.get_kb_counts()
     counts["chroma_chunks"] = vector_store.count_chunks()
+    kb_mode = db.get_kb_mode()
+    if kb_mode == "empty" or counts["articles_indexed"] == 0:
+        kb_mode = "empty"
+        kb_note = (
+            "Knowledge Base is EMPTY (0 articles). Start crawl via POST /sync/start "
+            "(~32 min for 1,560 articles) or load 5 sample articles via POST /sync/sample."
+        )
+    elif kb_mode == "sample":
+        kb_note = (
+            f"SAMPLE MODE ({counts['articles_indexed']} demo articles only — NOT full 1,560-article crawl). "
+            "Run python start.py --full or POST /sync/start to switch to Full Crawl."
+        )
+    else:
+        kb_note = f"FULL CRAWL MODE ({counts['articles_indexed']} articles indexed)."
+
     return {
         "status": "ok",
         "part": "Part 1 - Knowledge Brain",
         "tech": "Python / FastAPI / ChromaDB / SQLite",
+        "kb_mode": kb_mode,
+        "kb_mode_note": kb_note,
         "stats": counts,
         "sync": {
             "running": crawler.is_sync_running(),
@@ -326,6 +343,13 @@ def sync_start(req: SyncRequest) -> dict:
 @app.post("/sync/daily")
 def sync_daily(max_articles: int | None = None) -> dict:
     return crawler.start_sync_background(mode="daily", max_articles=max_articles)
+
+
+@app.post("/sync/sample")
+def sync_sample() -> dict:
+    if crawler.is_sync_running():
+        raise HTTPException(status_code=409, detail="Stop running crawl before switching to sample mode.")
+    return crawler.load_sample_mode()
 
 
 @app.post("/sync/stop")

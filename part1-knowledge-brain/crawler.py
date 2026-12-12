@@ -306,6 +306,12 @@ def sync_articles(
     _STOP_EVENT.clear()
     started_at = time.perf_counter()
 
+    # Keep sample mode and full crawl strictly separate (never mix both)
+    if db.get_kb_mode() == "sample":
+        db.clear_articles_for_mode_switch()
+        vector_store.clear_collection()
+    db.set_kb_mode("full_crawl")
+
     entries = fetch_sitemap(force_refresh=True)
     sitemap_map = {e["url"]: e["lastmod"] for e in entries}
     existing_meta = db.get_all_articles_meta()
@@ -604,6 +610,59 @@ def rebuild_embeddings() -> dict:
         "articles_reindexed": rebuilt,
         "total_chunks": vector_store.count_chunks(),
         "elapsed_sec": round(time.perf_counter() - started_at, 1),
+    }
+
+
+def load_sample_mode() -> dict:
+    """
+    Load the small 5-article offline sample dataset for quick demo.
+    Clearly labeled SAMPLE MODE and kept strictly separate from full crawl.
+    """
+    db.init_db()
+    sample_path = Path(__file__).resolve().parent / "sample_articles.json"
+    if not sample_path.exists():
+        raise FileNotFoundError(f"Sample file not found: {sample_path}")
+
+    items = json.loads(sample_path.read_text(encoding="utf-8"))
+    db.clear_articles_for_mode_switch()
+    vector_store.clear_collection()
+    db.set_kb_mode("sample")
+
+    run_id = db.create_sync_run(mode="sample", total_urls=len(items))
+    chunk_batch: list[dict] = []
+
+    for art in items:
+        url = art["url"]
+        text_content = art["text_content"]
+        content_hash = hashlib.sha256(text_content.encode("utf-8")).hexdigest()
+        db.upsert_article(
+            url=url,
+            article_id=art["article_id"],
+            title=art["title"],
+            lastmod="sample",
+            content_hash=content_hash,
+            headings=art.get("headings", []),
+            links=[],
+            text_content=text_content,
+        )
+        imgs = art.get("images", [])
+        db.replace_article_images(url, imgs, article_id=art["article_id"])
+        chunk_batch.append(_build_chunk_item(art, imgs))
+
+    chunks_added = vector_store.upsert_batch_chunks(chunk_batch)
+    db.update_sync_run(
+        run_id,
+        status="completed",
+        processed_count=len(items),
+        added_count=len(items),
+        finished=True,
+        message=f"SAMPLE MODE: Loaded {len(items)} sample articles ({chunks_added} chunks). Not full crawl.",
+    )
+    return {
+        "kb_mode": "sample",
+        "articles_loaded": len(items),
+        "chunks_created": chunks_added,
+        "note": "SAMPLE MODE active (5 demo articles). Run full crawl to switch to all 1,560 BD articles.",
     }
 
 

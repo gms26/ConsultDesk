@@ -44,10 +44,12 @@
             <option value="gemini">Gemini (Real)</option>
             <option value="groq">Groq (Real)</option>
           </select>
-          <button class="sec" onclick="startSync('resume', 25)">Sync +25 (Resume)</button>
+          <button class="sec" onclick="loadSample()">Load Sample (5)</button>
+          <button class="sec" onclick="startSync('resume', 25)">Full Crawl +25</button>
           <button class="sec" onclick="startSync('daily', null)">Daily Sync</button>
         </div>
       </div>
+      <div id="modeBanner" style="display:none; margin-top:10px; padding:8px 12px; border-radius:8px; font-size:13px;" class="warn"></div>
     </div>
 
     <div class="card">
@@ -72,10 +74,22 @@
       const r = await fetch('/health');
       const d = await r.json();
       document.getElementById('statsLine').innerText =
-        `Articles indexed: ${d.stats.articles_indexed} | Chunks in Chroma: ${d.stats.chroma_chunks} | Images saved: ${d.stats.images_saved} | Open Human Tasks: ${d.stats.open_human_tasks}`;
+        `Mode: ${d.kb_mode} | Articles: ${d.stats.articles_indexed} | Chunks: ${d.stats.chroma_chunks} | Images: ${d.stats.images_saved} | Open Tasks: ${d.stats.open_human_tasks} | Syncing: ${d.sync?.running}`;
+      const mb = document.getElementById('modeBanner');
+      if (d.kb_mode === 'sample' || d.kb_mode === 'empty') {
+        mb.innerText = d.kb_mode_note;
+        mb.style.display = 'block';
+      } else {
+        mb.style.display = 'none';
+      }
       if (d.providers?.default_provider) {
         document.getElementById('provider').value = d.providers.default_provider;
       }
+    }
+
+    async function loadSample() {
+      await fetch('/sync/sample', { method: 'POST' });
+      loadHealth();
     }
 
     async function startSync(mode, maxArticles) {

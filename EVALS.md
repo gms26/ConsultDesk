@@ -57,10 +57,10 @@ python eval/run_eval.py --part2-emails part2-inbox-agent/data/emails.json --part
 
 ## 4. Genuine Failures Found & Fixes Done
 
-1. **Knowledge Gap on Stripe Recurring Billing (`p1-q21`)**
-   - **What failed**: Before the full crawl (when only 8 of 1,560 articles were indexed), asking about Stripe recurring billing returned `"I don't know"` (`needs_human: true`).
-   - **Fix done**: Ran the full polite sitemap crawl (`1,559 / 1,560` articles indexed, `10,616` chunks). Re-testing `p1-q21` now retrieves 3 Stripe/payment gateway guides at `0.659` confidence.
-   - **Remaining gap**: `1` URL (`12000030833-800-essential-business-categories`) failed during resume and can be retried separately.
+1. **Knowledge Gap on Stripe (`p1-q21`) & 1 Failed Sitemap URL**
+   - **What failed**: Before the full crawl (8 articles), asking about Stripe recurring billing returned `"I don't know"`. After the full crawl (`1,559 / 1,560` articles), `1` URL failed: `https://support.brilliantdirectories.com/support/solutions/articles/12000030833-800-essential-business-categories`.
+   - **Reason**: The live page returned **`HTTP 404`**, even though it is still listed in `sitemap.xml`.
+   - **Fix done**: Re-indexed `1,559` valid articles (`10,616` chunks); `p1-q21` now retrieves 3 Stripe guides at `0.659` confidence, and failed URLs are skipped cleanly without crashing the crawler.
 
 2. **ChromaDB ONNX Memory Error (`bad allocation`)**
    - **What failed**: ChromaDB 1.5.9's `DefaultEmbeddingFunction()` instantiated a new `ONNXMiniLM_L6_V2` inference session per query, failing on repeated `/ask` calls.

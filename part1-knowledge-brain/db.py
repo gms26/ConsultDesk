@@ -99,6 +99,11 @@ def init_db() -> None:
                     is_dummy INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS kb_meta (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
                 """
             )
             conn.commit()
@@ -286,6 +291,52 @@ def get_sample_images(limit: int = 5) -> list[dict]:
                 (limit,),
             ).fetchall()
             return [dict(r) for r in rows]
+        finally:
+            conn.close()
+
+
+def get_kb_mode() -> str:
+    init_db()
+    with _DB_LOCK:
+        conn = get_conn()
+        try:
+            row = conn.execute("SELECT value FROM kb_meta WHERE key = 'kb_mode'").fetchone()
+            if row and row["value"]:
+                return str(row["value"])
+            cnt = conn.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
+            if cnt == 0:
+                return "empty"
+            return "full_crawl" if cnt > 20 else "sample"
+        finally:
+            conn.close()
+
+
+def set_kb_mode(mode: str) -> None:
+    init_db()
+    with _DB_LOCK:
+        conn = get_conn()
+        try:
+            conn.execute(
+                """
+                INSERT INTO kb_meta (key, value) VALUES ('kb_mode', ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                """,
+                (mode,),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def clear_articles_for_mode_switch() -> None:
+    """Clear articles & images when switching cleanly between sample mode and full crawl."""
+    init_db()
+    with _DB_LOCK:
+        conn = get_conn()
+        try:
+            conn.execute("DELETE FROM article_images")
+            conn.execute("DELETE FROM articles")
+            conn.commit()
         finally:
             conn.close()
 
