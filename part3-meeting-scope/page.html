@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConsultDesk Part 3 — Meeting to Scope (6-Agent Team)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
+    h3 { margin: 10px 0 6px; font-size: 14px; }
+    .muted { color: #64748b; font-size: 12px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #e2e8f0; }
+    .ok { background: #dcfce7; color: #166534; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .info { background: #dbeafe; color: #1e40af; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-family: inherit; }
+    textarea { font-family: ui-monospace, monospace; line-height: 1.5; }
+    button { padding: 9px 15px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button.sec { background: #475569; }
+    button.green { background: #059669; }
+    button.red { background: #dc2626; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .banner { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+    .banner.warn { border: 1px solid #fcd34d; }
+    .banner.bad { border: 1px solid #fca5a5; }
+    .banner.ok { border: 1px solid #86efac; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    ul { padding-left: 18px; margin: 4px 0; }
+    li { margin-bottom: 5px; font-size: 13px; }
+    a { color: #1d4ed8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h1>Part 3: Meeting to Scope — 6-Agent Team</h1>
+          <div class="muted" id="healthLine">Checking Part 1 /ask connection...</div>
+        </div>
+        <div style="min-width: 240px;">
+          <label for="provider">AI Provider</label>
+          <select id="provider" onchange="updateDummyBanner()">
+            <option value="claude">Claude (DUMMY / Mock if no key)</option>
+            <option value="gemini">Gemini (Real)</option>
+            <option value="groq">Groq (Real)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="dummyBanner" class="banner warn" style="display:none;">
+      <strong>DUMMY CLAUDE MODE:</strong> <code>ANTHROPIC_API_KEY</code> is empty in <code>.env</code>. Add your key later for live Claude, or choose Gemini / Groq for real work.
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom: 12px;">
+        <h2>1. Meeting Transcript Input (<code>data/transcripts.json</code>)</h2>
+        <div id="transcriptBtns" class="row"></div>
+      </div>
+
+      <div class="grid" style="margin-bottom: 12px;">
+        <div>
+          <label for="meetingId">Meeting ID</label>
+          <input id="meetingId" type="text" value="meeting-001" />
+        </div>
+        <div>
+          <label for="clientName">Client Name</label>
+          <input id="clientName" type="text" value="Sample Client" />
+        </div>
+        <div>
+          <label for="followupOf">Follow-Up Of Approved Meeting (Optional)</label>
+          <input id="followupOf" type="text" placeholder="e.g. meeting-001 for Meeting 3" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="transcript">Meeting Transcript (supports long transcripts split with speaker/line preservation)</label>
+        <textarea id="transcript" rows="6"></textarea>
+      </div>
+
+      <div class="row">
+        <span class="muted">All outputs start in <strong>DRAFT</strong> status until a human approves, edits, or rejects.</span>
+        <button id="genBtn" onclick="generateScope()">Run 6-Agent Team (Generate Draft)</button>
+      </div>
+
+      <div id="errBox" class="banner bad" style="display:none; margin-top: 12px;"></div>
+    </div>
+
+    <div id="resultCard" style="display:none;">
+      <!-- Status & Human Approval Bar -->
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong id="resTitle">Run Draft</strong>
+            <div class="muted" id="resMeta"></div>
+          </div>
+          <div id="resBadges" class="row"></div>
+        </div>
+        <div id="actionBanner" class="banner ok" style="display:none; margin-top: 10px;"></div>
+      </div>
+
+      <!-- Agent 1 & 2: Requirements + Part 1 Check -->
+      <div class="card">
+        <h2>Agent 1 &amp; 2: Extracted Requirements (Speaker + Line Proof) &amp; Part 1 Product Check</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Requirement &amp; Proof</th><th>Part 1 Status</th><th>Sources</th></tr></thead>
+          <tbody id="reqsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Follow-Up Comparison (if applicable) -->
+      <div id="followupCard" class="card" style="display:none;">
+        <h2>Follow-Up Comparison vs Approved Baseline</h2>
+        <div class="grid">
+          <div><h3>Changed Points</h3><ul id="fuChanged"></ul></div>
+          <div><h3>New Points</h3><ul id="fuNew"></ul></div>
+          <div><h3>Removed Points</h3><ul id="fuRemoved"></ul></div>
+          <div><h3>Out of Scope (Extra Quote Needed)</h3><ul id="fuExtra"></ul></div>
+        </div>
+      </div>
+
+      <!-- Agent 3 & 4: Scope of Work & Task Estimate -->
+      <div class="grid">
+        <div class="card">
+          <h2>Agent 3: Scope of Work</h2>
+          <h3>Work Included</h3><ul id="sowIncluded"></ul>
+          <h3>Work Not Included</h3><ul id="sowExcluded"></ul>
+          <h3>Deliverables</h3><ul id="sowDeliv"></ul>
+          <h3>Assumptions</h3><ul id="sowAssump"></ul>
+          <h3>Open Questions</h3><ul id="sowOpen"></ul>
+          <h3>Acceptance Points</h3><ul id="sowAccept"></ul>
+        </div>
+        <div class="card">
+          <div class="row">
+            <h2>Agent 4: Task List &amp; Hours</h2>
+            <span id="hoursBadge" class="badge info"></span>
+          </div>
+          <table>
+            <thead><tr><th>Task</th><th>Status</th><th>Hrs</th><th>Reason</th></tr></thead>
+            <tbody id="tasksBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Agent 5: Clean Client Proposal + Human Approval Controls -->
+      <div class="card">
+        <div class="row" style="margin-bottom: 8px;">
+          <h2>Agent 5: Client Proposal (Editable Before Approval)</h2>
+          <button class="sec" onclick="copyProposal()">Copy Client Proposal</button>
+        </div>
+        <textarea id="proposalEditor" rows="12"></textarea>
+        <div style="margin-top: 10px;">
+          <label for="humanNotes">Human Review Notes (optional)</label>
+          <input id="humanNotes" type="text" placeholder="Notes saved in SQLite with your decision..." />
+        </div>
+        <div class="row" style="margin-top: 12px; justify-content: flex-start;">
+          <button class="green" onclick="submitAction('approve')">Approve Draft</button>
+          <button onclick="submitAction('edit')">Save Edit &amp; Approve</button>
+          <button class="red" onclick="submitAction('reject')">Reject Draft</button>
+        </div>
+      </div>
+
+      <!-- Agent 6: QA Check -->
+      <div class="card">
+        <h2>Agent 6: QA Check</h2>
+        <div id="qaBox" class="muted"></div>
+      </div>
+
+      <!-- Agent Handoff History -->
+      <div class="card">
+        <h2>Agent Handoff History (Saved in SQLite)</h2>
+        <table>
+          <thead><tr><th>Step</th><th>Agent</th><th>Provider / Model</th><th>Prompt Ver</th><th>Input Summary</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody id="handoffsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Saved Runs List -->
+    <div class="card">
+      <div class="row" style="margin-bottom: 8px;">
+        <h2>Saved Scope Runs (SQLite: <code>data/scopes.db</code>)</h2>
+        <button class="sec" onclick="loadRuns()">Refresh Runs</button>
+      </div>
+      <div id="runsList" class="muted">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    let claudeConfigured = false;
+    let currentRunId = null;
+
+    function updateDummyBanner() {
+      const p = document.getElementById('provider').value;
+      document.getElementById('dummyBanner').style.display = (p === 'claude' && !claudeConfigured) ? 'block' : 'none';
+    }
+
+    async function init() {
+      const h = await fetch('/health').then(r => r.json());
+      claudeConfigured = Boolean(h.providers?.claude?.configured);
+      if (h.providers?.default_provider) document.getElementById('provider').value = h.providers.default_provider;
+      updateDummyBanner();
+      document.getElementById('healthLine').innerText =
+        `Part 1 URL: ${h.part1_url} | Gemini: ${h.providers?.gemini?.mode} | Groq: ${h.providers?.groq?.mode} | Claude: ${h.providers?.claude?.mode}`;
+
+      const tData = await fetch('/transcripts').then(r => r.json());
+      const btns = document.getElementById('transcriptBtns');
+      btns.innerHTML = '';
+      (tData.transcripts || []).forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'sec';
+        b.innerText = item.title || item.id;
+        b.onclick = () => {
+          document.getElementById('meetingId').value = item.id || '';
+          document.getElementById('clientName').value = item.client_name || 'Client';
+          document.getElementById('followupOf').value = item.followup_of || '';
+          document.getElementById('transcript').value = item.transcript || '';
+        };
+        btns.appendChild(b);
+      });
+      if ((tData.transcripts || []).length > 0) {
+        const first = tData.transcripts[0];
+        document.getElementById('meetingId').value = first.id || '';
+        document.getElementById('clientName').value = first.client_name || 'Client';
+        document.getElementById('followupOf').value = first.followup_of || '';
+        document.getElementById('transcript').value = first.transcript || '';
+      }
+      renderRunsTable(tData.runs || []);
+    }
+
+    function statusBadge(st) {
+      if (st === 'approved' || st === 'edited_and_approved') return `<span class="badge ok">${st.toUpperCase()}</span>`;
+      if (st === 'rejected') return `<span class="badge bad">REJECTED</span>`;
+      return `<span class="badge warn">DRAFT (Needs Human Approval)</span>`;
+    }
+
+    function renderList(id, arr) {
+      document.getElementById(id).innerHTML = (arr && arr.length)
+        ? arr.map(x => `<li>${x}</li>`).join('')
+        : '<li class="muted">None</li>';
+    }
+
+    async function generateScope() {
+      const btn = document.getElementById('genBtn');
+      const errBox = document.getElementById('errBox');
+      errBox.style.display = 'none';
+      document.getElementById('actionBanner').style.display = 'none';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/generate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            meeting_id: document.getElementById('meetingId').value.trim() || null,
+            client_name: document.getElementById('clientName').value.trim() || 'Client',
+            followup_of: document.getElementById('followupOf').value.trim() || null,
+            transcript: document.getElementById('transcript').value,
+            provider: document.getElementById('provider').value,
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'Generation failed');
+
+        currentRunId = d.run_id;
+        document.getElementById('resultCard').style.display = 'block';
+        document.getElementById('resTitle').innerText = `Run #${d.run_id} — ${d.client_name} (${d.meeting_id})`;
+        document.getElementById('resMeta').innerText =
+          `Provider: ${d.provider} (${d.model}) | Time: ${d.duration_ms || 0}ms | Tokens: ${d.total_tokens || 0} | Parts: ${d.parts_count} | Part 1 reachable: ${d.part1_reachable}`;
+
+        const badges = [statusBadge(d.status)];
+        if (d.is_dummy) badges.push('<span class="badge warn">DUMMY CLAUDE</span>');
+        if (d.is_followup) badges.push(`<span class="badge info">Follow-Up of ${d.followup_of}</span>`);
+        document.getElementById('resBadges').innerHTML = badges.join(' ');
+
+        if (!d.ok && d.error_message) {
+          errBox.innerText = d.error_message;
+          errBox.style.display = 'block';
+        } else if (d.error_message) {
+          errBox.innerText = d.error_message;
+          errBox.style.display = 'block';
+        }
+
+        // Requirements table
+        document.getElementById('reqsBody').innerHTML = (d.requirements || []).map(r => `
+          <tr>
+            <td><strong>${r.id}</strong></td>
+            <td>${r.requirement}<br/><span class="muted">Proof: ${r.speaker} [${r.line_ref}]</span></td>
+            <td><span class="badge info">${r.product_status}</span></td>
+            <td>${(r.sources || []).map(s => `<a href="${s.url}" target="_blank">${s.title}</a>`).join('<br/>') || '<span class="muted">None</span>'}</td>
+          </tr>`).join('');
+
+        // Follow-up diff
+        const fu = d.followup_diff;
+        document.getElementById('followupCard').style.display = fu ? 'block' : 'none';
+        if (fu) {
+          renderList('fuChanged', fu.changed_points);
+          renderList('fuNew', fu.new_points);
+          renderList('fuRemoved', fu.removed_points);
+          renderList('fuExtra', fu.out_of_scope_extra_quote);
+        }
+
+        // Scope of work
+        const sow = d.scope_of_work || {};
+        renderList('sowIncluded', sow.work_included);
+        renderList('sowExcluded', sow.work_not_included);
+        renderList('sowDeliv', sow.deliverables);
+        renderList('sowAssump', sow.assumptions);
+        renderList('sowOpen', sow.open_questions);
+        renderList('sowAccept', sow.acceptance_points);
+
+        // Tasks
+        const te = d.time_estimate || {};
+        document.getElementById('hoursBadge').innerText = `${te.total_hours || 0} hrs • ${te.timeline_weeks || 'TBD'}`;
+        document.getElementById('tasksBody').innerHTML = (d.tasks || []).map(t => `
+          <tr>
+            <td><strong>${t.task}</strong></td>
+            <td>${t.product_status}</td>
+            <td><strong>${t.hours}h</strong></td>
+            <td class="muted">${t.reason}</td>
+          </tr>`).join('');
+
+        document.getElementById('proposalEditor').value = d.proposal_markdown || '';
+
+        const qa = d.qa_review || {};
+        document.getElementById('qaBox').innerHTML = d.qa_review
+          ? `<strong>Passed:</strong> ${qa.passed} | <strong>Missing:</strong> ${(qa.missing_requirements||[]).length} | <strong>Wrong Promises:</strong> ${(qa.wrong_promises||[]).length} | <strong>Unproven:</strong> ${(qa.unproven_requirements||[]).length}<br/>${qa.notes || ''}`
+          : 'QA skipped due to earlier error.';
+
+        document.getElementById('handoffsBody').innerHTML = (d.agent_handoffs || []).map(h => `
+          <tr>
+            <td>#${h.step_order}</td>
+            <td><strong>${h.agent_name}</strong></td>
+            <td>${h.provider}/${h.model_name}</td>
+            <td>${h.prompt_version}</td>
+            <td>${h.input_summary}</td>
+            <td>${h.duration_ms}ms</td>
+            <td><span class="badge ${h.status === 'ok' ? 'ok' : 'bad'}">${h.status}</span></td>
+          </tr>`).join('');
+
+        loadRuns();
+      } catch (e) {
+        errBox.innerText = e.message;
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitAction(action) {
+      if (!currentRunId) return;
+      const errBox = document.getElementById('errBox');
+      errBox.style.display = 'none';
+      try {
+        const res = await fetch(`/runs/${currentRunId}/action`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            action,
+            edited_proposal: document.getElementById('proposalEditor').value,
+            human_notes: document.getElementById('humanNotes').value,
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'Action failed');
+        document.getElementById('resBadges').innerHTML = statusBadge(d.status);
+        const ab = document.getElementById('actionBanner');
+        ab.innerText = `Run #${d.id} updated to status: ${d.status.toUpperCase()} (saved in SQLite).`;
+        ab.style.display = 'block';
+        loadRuns();
+      } catch (e) {
+        errBox.innerText = e.message;
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function loadRuns() {
+      const d = await fetch('/runs').then(r => r.json());
+      renderRunsTable(d.runs || []);
+    }
+
+    function renderRunsTable(runs) {
+      const box = document.getElementById('runsList');
+      if (!runs.length) { box.innerText = 'No runs saved yet.'; return; }
+      box.innerHTML = `<table><tr><th>Run</th><th>Meeting</th><th>Follow-Up Of</th><th>Status</th><th>Model</th><th>Created</th></tr>` +
+        runs.map(r => `<tr><td>#${r.id}</td><td>${r.meeting_id} (${r.client_name})</td><td>${r.followup_of || '-'}</td><td>${statusBadge(r.status)}</td><td>${r.provider}/${r.model}</td><td>${(r.created_at||'').slice(0,19)}</td></tr>`).join('') +
+        `</table>`;
+    }
+
+    function copyProposal() {
+      navigator.clipboard.writeText(document.getElementById('proposalEditor').value);
+    }
+
+    init();
+  </script>
+</body>
+</html>

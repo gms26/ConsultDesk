@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConsultDesk Part 1 — Knowledge Brain Chat</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .muted { color: #64748b; font-size: 13px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; }
+    .ok { background: #dcfce7; color: #166534; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    input[type=text], select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    input[type=text] { flex: 1; min-width: 240px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button.sec { background: #475569; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .msg { padding: 14px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .msg.user { background: #eff6ff; border-color: #bfdbfe; }
+    .sources a { color: #1d4ed8; text-decoration: none; display: block; margin: 4px 0; font-size: 13px; }
+    .sources a:hover { text-decoration: underline; }
+    .imgs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .imgs img { max-height: 110px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h1>Part 1: Knowledge Brain (FastAPI + ChromaDB + SQLite)</h1>
+          <div class="muted" id="statsLine">Loading health status...</div>
+        </div>
+        <div class="row">
+          <select id="provider">
+            <option value="claude">Claude (Dummy if no key)</option>
+            <option value="gemini">Gemini (Real)</option>
+            <option value="groq">Groq (Real)</option>
+          </select>
+          <button class="sec" onclick="startSync('resume', 25)">Sync +25 (Resume)</button>
+          <button class="sec" onclick="startSync('daily', null)">Daily Sync</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom: 12px;">
+        <input id="q" type="text" placeholder="Ask a Brilliant Directories question..." onkeydown="if(event.key==='Enter') ask()" />
+        <button id="askBtn" onclick="ask()">Ask</button>
+      </div>
+      <div id="chatLog"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom: 8px;">
+        <strong>Open Human Expert Tasks (SQLite)</strong>
+        <button class="sec" onclick="loadTasks()">Refresh</button>
+      </div>
+      <div id="tasksBox" class="muted">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    async function loadHealth() {
+      const r = await fetch('/health');
+      const d = await r.json();
+      document.getElementById('statsLine').innerText =
+        `Articles indexed: ${d.stats.articles_indexed} | Chunks in Chroma: ${d.stats.chroma_chunks} | Images saved: ${d.stats.images_saved} | Open Human Tasks: ${d.stats.open_human_tasks}`;
+      if (d.providers?.default_provider) {
+        document.getElementById('provider').value = d.providers.default_provider;
+      }
+    }
+
+    async function startSync(mode, maxArticles) {
+      await fetch('/sync/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ mode, max_articles: maxArticles })
+      });
+      setTimeout(loadHealth, 2500);
+      alert(`Started ${mode} sync in background!`);
+    }
+
+    async function ask() {
+      const input = document.getElementById('q');
+      const question = input.value.trim();
+      if (!question) return;
+      const btn = document.getElementById('askBtn');
+      btn.disabled = true;
+      const log = document.getElementById('chatLog');
+      log.innerHTML = `<div class="msg user"><strong>You:</strong> ${question}</div>` + log.innerHTML;
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ question, provider: document.getElementById('provider').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error');
+
+        const confPct = Math.round((data.confidence || 0) * 100);
+        const confClass = data.needs_human ? 'bad' : (confPct >= 60 ? 'ok' : 'warn');
+        const srcHtml = (data.sources || []).map(s => `<a href="${s.url}" target="_blank">${s.title} (${Math.round((s.confidence||0)*100)}%)</a>`).join('');
+        const imgHtml = (data.images || []).filter(i => i.local_url).slice(0, 4)
+          .map(i => `<a href="${i.local_url}" target="_blank"><img src="${i.local_url}" alt="${i.alt_text || ''}" /></a>`).join('');
+        const taskHtml = data.needs_human ? `<div style="margin-top:8px;"><span class="badge bad">Human Task #${data.human_task_id} Created</span></div>` : '';
+        const m = data.call_metrics || {};
+        const metricsHtml = `<div class="muted" style="margin-top:8px;">Model: ${data.provider} (${data.model}) ${data.is_dummy ? '[DUMMY]' : ''} • Tokens: ${m.total_tokens || 0} • Time: ${m.duration_ms || 0}ms • Est. Cost: $${m.cost_estimate_usd || 0}</div>`;
+
+        log.innerHTML = `<div class="msg">
+          <div class="row"><strong>ConsultDesk Brain:</strong> <span class="badge ${confClass}">Confidence: ${confPct}%</span></div>
+          <div style="white-space:pre-wrap; margin-top:8px;">${data.answer}</div>
+          ${taskHtml}
+          ${srcHtml ? `<div class="sources" style="margin-top:10px;"><strong>Sources:</strong>${srcHtml}</div>` : ''}
+          ${imgHtml ? `<div class="imgs">${imgHtml}</div>` : ''}
+          ${metricsHtml}
+        </div>` + log.innerHTML;
+
+        loadHealth();
+        loadTasks();
+      } catch (e) {
+        log.innerHTML = `<div class="msg"><span class="badge bad">Error</span> ${e.message}</div>` + log.innerHTML;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadTasks() {
+      const r = await fetch('/tasks');
+      const d = await r.json();
+      const box = document.getElementById('tasksBox');
+      if (!d.tasks || !d.tasks.length) {
+        box.innerText = 'No human tasks yet.';
+        return;
+      }
+      box.innerHTML = `<table><tr><th>ID</th><th>Question</th><th>Confidence</th><th>Status</th></tr>` +
+        d.tasks.map(t => `<tr><td>#${t.id}</td><td>${t.question}</td><td>${Math.round(t.confidence*100)}%</td><td>${t.status}</td></tr>`).join('') +
+        `</table>`;
+    }
+
+    loadHealth();
+    loadTasks();
+  </script>
+</body>
+</html>

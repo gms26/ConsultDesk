@@ -1,0 +1,9 @@
+[
+  {
+    "id": "meeting-001",
+    "title": "Meeting 1 - Sample Discovery",
+    "client_name": "Sample Client",
+    "followup_of": null,
+    "transcript": "Client wants to send a monthly email newsletter to active members and import categories via CSV file on Brilliant Directories."
+  }
+]

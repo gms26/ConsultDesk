@@ -1,0 +1,21 @@
+# Environment files (never commit!)
+.env
+.env.local
+.env*.local
+**/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+part1-knowledge-brain/cache/
+part1-knowledge-brain/data/
+part2-inbox-agent/data/*.db
+part3-meeting-scope/data/*.db
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
