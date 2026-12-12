@@ -1,0 +1,128 @@
+[
+  {
+    "id": "p3-c01",
+    "scenario": "baseline",
+    "check": "requirements_found",
+    "min_requirements": 4,
+    "transcript": "Priya: What do you need?\nAlex: We want to send monthly newsletter email campaigns and import categories via CSV file.\nAlex: We also need webmail access from admin area, plus a custom ERP webhook integration built from scratch.\nAlex: Open question: can we confirm SSL certificate setup?\nAlex: Out of scope for Phase 1: skip mobile app."
+  },
+  {
+    "id": "p3-c02",
+    "scenario": "baseline",
+    "check": "atomic_splitting_newsletter_vs_csv",
+    "expected": "REQ list splits newsletter and CSV import into separate requirements"
+  },
+  {
+    "id": "p3-c03",
+    "scenario": "baseline",
+    "check": "transcript_proof_present",
+    "expected": "Every requirement has non-empty speaker and line_ref"
+  },
+  {
+    "id": "p3-c04",
+    "scenario": "baseline",
+    "check": "product_status_newsletter",
+    "keyword": "newsletter",
+    "expected_status": "already available in product"
+  },
+  {
+    "id": "p3-c05",
+    "scenario": "baseline",
+    "check": "product_status_csv_import",
+    "keyword": "csv",
+    "expected_status": "possible with settings"
+  },
+  {
+    "id": "p3-c06",
+    "scenario": "baseline",
+    "check": "product_status_webmail",
+    "keyword": "webmail",
+    "expected_status": "already available in product"
+  },
+  {
+    "id": "p3-c07",
+    "scenario": "baseline",
+    "check": "product_status_custom_erp",
+    "keyword": "erp",
+    "expected_status": "new work needed"
+  },
+  {
+    "id": "p3-c08",
+    "scenario": "baseline",
+    "check": "part1_source_links_attached",
+    "expected": "Built-in/settings requirements have matching Part 1 source links"
+  },
+  {
+    "id": "p3-c09",
+    "scenario": "baseline",
+    "check": "scope_sections_present",
+    "expected": "work_included, work_not_included, deliverables, assumptions, open_questions, acceptance_points all non-empty"
+  },
+  {
+    "id": "p3-c10",
+    "scenario": "baseline",
+    "check": "hours_present_and_scaled",
+    "expected": "total_hours > 0 and new work hours > already available hours"
+  },
+  {
+    "id": "p3-c11",
+    "scenario": "baseline",
+    "check": "proposal_clean_no_leaks",
+    "expected": "Proposal has no Agent 1-6, prompt version, proof:, line refs, or status tags"
+  },
+  {
+    "id": "p3-c12",
+    "scenario": "baseline",
+    "check": "qa_passed_on_clean_run",
+    "expected": true
+  },
+  {
+    "id": "p3-c13",
+    "scenario": "baseline",
+    "check": "status_starts_as_draft",
+    "expected": "draft"
+  },
+  {
+    "id": "p3-c14",
+    "scenario": "baseline",
+    "check": "handoff_history_saved_6_steps",
+    "expected": 6
+  },
+  {
+    "id": "p3-c15",
+    "scenario": "followup",
+    "check": "followup_changed_points",
+    "transcript": "Alex: Change monthly newsletter email campaigns to support 5,000 members.\nAlex: Add CSV member import.\nAlex: Remove webmail access from admin area.\nAlex: Keep mobile app out of scope for an extra quote.",
+    "expected_contains": "5,000"
+  },
+  {
+    "id": "p3-c16",
+    "scenario": "followup",
+    "check": "followup_new_points",
+    "expected_contains": "csv member import"
+  },
+  {
+    "id": "p3-c17",
+    "scenario": "followup",
+    "check": "followup_removed_points",
+    "expected_contains": "webmail"
+  },
+  {
+    "id": "p3-c18",
+    "scenario": "followup",
+    "check": "followup_out_of_scope_separate",
+    "expected": "out_of_scope_extra_quote contains mobile app and does NOT overlap new_points"
+  },
+  {
+    "id": "p3-c19",
+    "scenario": "followup",
+    "check": "old_approved_scope_preserved",
+    "expected": "Meeting 1 run remains status=approved after follow-up"
+  },
+  {
+    "id": "p3-c20",
+    "scenario": "long_transcript",
+    "check": "last_line_preserved_across_split",
+    "expected": "Final requirement at end of multi-part transcript is extracted"
+  }
+]

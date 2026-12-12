@@ -53,8 +53,10 @@ def init_db() -> None:
                 CREATE TABLE IF NOT EXISTS article_images (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     article_url TEXT NOT NULL,
+                    article_id TEXT NOT NULL DEFAULT '',
                     image_url TEXT NOT NULL,
                     alt_text TEXT DEFAULT '',
+                    nearby_heading TEXT DEFAULT '',
                     local_path TEXT DEFAULT '',
                     FOREIGN KEY (article_url) REFERENCES articles(url) ON DELETE CASCADE
                 );
@@ -97,6 +99,22 @@ def init_db() -> None:
                     is_dummy INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL
                 );
+                """
+            )
+            conn.commit()
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(article_images)").fetchall()}
+            if "article_id" not in cols:
+                conn.execute("ALTER TABLE article_images ADD COLUMN article_id TEXT NOT NULL DEFAULT ''")
+            if "nearby_heading" not in cols:
+                conn.execute("ALTER TABLE article_images ADD COLUMN nearby_heading TEXT DEFAULT ''")
+            conn.execute(
+                """
+                UPDATE article_images
+                SET article_id = COALESCE(
+                    (SELECT a.article_id FROM articles a WHERE a.url = article_images.article_url),
+                    ''
+                )
+                WHERE article_id = ''
                 """
             )
             conn.commit()
@@ -202,7 +220,9 @@ def delete_article(url: str) -> None:
             conn.close()
 
 
-def replace_article_images(article_url: str, images: list[dict]) -> None:
+def replace_article_images(
+    article_url: str, images: list[dict], article_id: str = ""
+) -> None:
     with _DB_LOCK:
         conn = get_conn()
         try:
@@ -210,13 +230,17 @@ def replace_article_images(article_url: str, images: list[dict]) -> None:
             for img in images:
                 conn.execute(
                     """
-                    INSERT INTO article_images (article_url, image_url, alt_text, local_path)
-                    VALUES (?, ?, ?, ?)
+                    INSERT INTO article_images (
+                        article_url, article_id, image_url, alt_text, nearby_heading, local_path
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?)
                     """,
                     (
                         article_url,
+                        img.get("article_id", article_id),
                         img.get("image_url", ""),
                         img.get("alt_text", ""),
+                        img.get("nearby_heading", ""),
                         img.get("local_path", ""),
                     ),
                 )
@@ -234,11 +258,32 @@ def get_images_for_urls(urls: list[str]) -> list[dict]:
         try:
             rows = conn.execute(
                 f"""
-                SELECT article_url, image_url, alt_text, local_path
+                SELECT article_url, article_id, image_url, alt_text, nearby_heading, local_path
                 FROM article_images
                 WHERE article_url IN ({placeholders})
                 """,
                 urls,
+            ).fetchall()
+            return [dict(r) for r in rows]
+        finally:
+            conn.close()
+
+
+def get_sample_images(limit: int = 5) -> list[dict]:
+    with _DB_LOCK:
+        conn = get_conn()
+        try:
+            rows = conn.execute(
+                """
+                SELECT ai.article_url, ai.article_id, a.title AS article_title,
+                       ai.image_url, ai.alt_text, ai.nearby_heading, ai.local_path
+                FROM article_images ai
+                JOIN articles a ON a.url = ai.article_url
+                WHERE ai.image_url != '' AND ai.alt_text != ''
+                ORDER BY ai.id ASC
+                LIMIT ?
+                """,
+                (limit,),
             ).fetchall()
             return [dict(r) for r in rows]
         finally:

@@ -1,0 +1,22 @@
+[
+  {"id": "ev-01", "true_type": "how to question", "true_priority": "medium"},
+  {"id": "ev-02", "true_type": "how to question", "true_priority": "medium"},
+  {"id": "ev-03", "true_type": "how to question", "true_priority": "medium"},
+  {"id": "ev-04", "true_type": "how to question", "true_priority": "medium"},
+  {"id": "ev-05", "true_type": "how to question", "true_priority": "medium"},
+  {"id": "ev-06", "true_type": "bug or problem", "true_priority": "medium"},
+  {"id": "ev-07", "true_type": "bug or problem", "true_priority": "high"},
+  {"id": "ev-08", "true_type": "billing", "true_priority": "high"},
+  {"id": "ev-09", "true_type": "billing", "true_priority": "medium"},
+  {"id": "ev-10", "true_type": "account", "true_priority": "high"},
+  {"id": "ev-11", "true_type": "account", "true_priority": "medium"},
+  {"id": "ev-12", "true_type": "pricing", "true_priority": "medium"},
+  {"id": "ev-13", "true_type": "pricing", "true_priority": "medium"},
+  {"id": "ev-14", "true_type": "feature request", "true_priority": "low"},
+  {"id": "ev-15", "true_type": "feature request", "true_priority": "low"},
+  {"id": "ev-16", "true_type": "complaint", "true_priority": "high"},
+  {"id": "ev-17", "true_type": "complaint", "true_priority": "high"},
+  {"id": "ev-18", "true_type": "spam", "true_priority": "low"},
+  {"id": "ev-19", "true_type": "spam", "true_priority": "low"},
+  {"id": "ev-20", "true_type": "other", "true_priority": "low"}
+]

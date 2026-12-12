@@ -212,9 +212,11 @@ def ask(req: AskRequest) -> dict:
     raw_images = db.get_images_for_urls([s["url"] for s in sources])
     images = [
         {
+            "article_id": img.get("article_id", ""),
             "article_url": img["article_url"],
             "image_url": img["image_url"],
             "alt_text": img["alt_text"],
+            "nearby_heading": img.get("nearby_heading", ""),
             "local_url": f"/images/{img['local_path']}" if img.get("local_path") else "",
         }
         for img in raw_images
@@ -359,3 +361,8 @@ def metrics() -> dict:
         "summary": db.get_metrics_summary(),
         "recent_calls": db.list_model_calls(limit=30),
     }
+
+
+@app.post("/vision/sample")
+def vision_sample(limit: int = Query(5, ge=1, le=10)) -> dict:
+    return crawler.sample_vision_screenshots(limit=limit)

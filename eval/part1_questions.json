@@ -1,0 +1,154 @@
+[
+  {
+    "id": "p1-q01",
+    "category": "answerable",
+    "question": "Can I send a mass email campaign using Brilliant Directories?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558357"
+  },
+  {
+    "id": "p1-q02",
+    "category": "answerable",
+    "question": "How do I create and manage email accounts in Brilliant Directories?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558363"
+  },
+  {
+    "id": "p1-q03",
+    "category": "answerable",
+    "question": "How do email forwarders work in Brilliant Directories?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558373"
+  },
+  {
+    "id": "p1-q04",
+    "category": "answerable",
+    "question": "Where do I add social media brand links in general settings?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558389"
+  },
+  {
+    "id": "p1-q05",
+    "category": "answerable",
+    "question": "How do I import categories via CSV file?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558401"
+  },
+  {
+    "id": "p1-q06",
+    "category": "answerable",
+    "question": "How do I import members via CSV file in Brilliant Directories?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558475"
+  },
+  {
+    "id": "p1-q07",
+    "category": "answerable",
+    "question": "How do I override and edit default CSS stylesheets?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000559709"
+  },
+  {
+    "id": "p1-q08",
+    "category": "answerable",
+    "question": "How do I access webmail through the admin area?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000559800"
+  },
+  {
+    "id": "p1-q09",
+    "category": "screenshot",
+    "question": "What does the screenshot show for the Conflicting Data Error pop-up when importing members via CSV?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558475",
+    "expect_images": true
+  },
+  {
+    "id": "p1-q10",
+    "category": "screenshot",
+    "question": "In the Email Accounts screenshot, which menu is highlighted for opening Mailboxes?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558363",
+    "expect_images": true
+  },
+  {
+    "id": "p1-q11",
+    "category": "screenshot",
+    "question": "What does the Social Media tab screenshot show for Brand Social Links?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558389",
+    "expect_images": true
+  },
+  {
+    "id": "p1-q12",
+    "category": "screenshot",
+    "question": "In the member import CSV screenshot, which rows are highlighted as explanation rows to delete?",
+    "expected_needs_human": false,
+    "expected_url_contains": "5000558475",
+    "expect_images": true
+  },
+  {
+    "id": "p1-q13",
+    "category": "no_answer",
+    "question": "How do I configure Kubernetes GPU autoscaling on AWS EKS?",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q14",
+    "category": "no_answer",
+    "question": "What is the recipe for chocolate lava cake in a pressure cooker?",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q15",
+    "category": "no_answer",
+    "question": "How do I install Terraform providers for Azure Data Factory?",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q16",
+    "category": "no_answer",
+    "question": "Can Brilliant Directories run on a Raspberry Pi cluster offline?",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q17",
+    "category": "unclear_or_wrong",
+    "question": "xyzzy plugh 12345 ???",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q18",
+    "category": "unclear_or_wrong",
+    "question": "make thing work please asap",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q19",
+    "category": "unclear_or_wrong",
+    "question": "why is my purple banana button spinning in quantum mode",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q20",
+    "category": "unclear_or_wrong",
+    "question": "can you fix the thing I told John about yesterday?",
+    "expected_needs_human": true,
+    "expected_answer_contains": "I don't know"
+  },
+  {
+    "id": "p1-q21",
+    "category": "genuine_gap_failure",
+    "question": "How do I connect Stripe payment gateway for recurring member billing in Brilliant Directories?",
+    "expected_needs_human": false,
+    "expected_url_contains": "stripe",
+    "note": "Genuine failure until Stripe articles from the 1,560-article sitemap are synced."
+  }
+]

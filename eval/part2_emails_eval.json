@@ -1,0 +1,22 @@
+[
+  {"id": "ev-01", "from": "u1@biz.com", "subject": "Monthly newsletter limits", "body": "Can I send a mass email campaign to our active members in Brilliant Directories?"},
+  {"id": "ev-02", "from": "u2@biz.com", "subject": "Import categories CSV", "body": "How do I import 150 categories via CSV file?"},
+  {"id": "ev-03", "from": "u3@biz.com", "subject": "Import members spreadsheet", "body": "How do I import members via CSV file without causing conflicting name errors?"},
+  {"id": "ev-04", "from": "u4@biz.com", "subject": "Admin webmail login", "body": "How can I access webmail through the Brilliant Directories admin area?"},
+  {"id": "ev-05", "from": "u5@biz.com", "subject": "CSS override question", "body": "How do I override and edit default CSS stylesheets on my directory?"},
+  {"id": "ev-06", "from": "u6@biz.com", "subject": "Email forwarders not arriving", "body": "Our email forwarders stopped delivering messages and show a 500 error in logs."},
+  {"id": "ev-07", "from": "u7@biz.com", "subject": "Member search broken", "body": "Urgent bug: search results page crashes with an error when filtering categories."},
+  {"id": "ev-08", "from": "u8@biz.com", "subject": "Invoice for annual renewal", "body": "Please send our latest billing invoice and explain why our credit card was charged twice."},
+  {"id": "ev-09", "from": "u9@biz.com", "subject": "Refund request on subscription", "body": "We cancelled our billing plan yesterday, when will our refund appear on Stripe?"},
+  {"id": "ev-10", "from": "u10@biz.com", "subject": "Cannot login to admin account", "body": "My account is locked and password reset email is not working. Please help me access my account."},
+  {"id": "ev-11", "from": "u11@biz.com", "subject": "Change owner email on account", "body": "How do we update the primary login email address on our account?"},
+  {"id": "ev-12", "from": "u12@biz.com", "subject": "Agency pricing and cost", "body": "How much does your consulting setup plan cost and do you offer an agency discount?"},
+  {"id": "ev-13", "from": "u13@biz.com", "subject": "Quote for directory migration", "body": "Can you share pricing for migrating 5,000 listings and setting up custom billing?"},
+  {"id": "ev-14", "from": "u14@biz.com", "subject": "Add dark mode toggle", "body": "Feature request: could you add an automatic dark mode theme toggle for members?"},
+  {"id": "ev-15", "from": "u15@biz.com", "subject": "Wish we had Slack alerts", "body": "Feature request: please add native Slack notifications when new leads arrive."},
+  {"id": "ev-16", "from": "u16@biz.com", "subject": "Very disappointed with support", "body": "This delay is unacceptable and I am very unhappy with the broken setup. I want to escalate this complaint."},
+  {"id": "ev-17", "from": "u17@biz.com", "subject": "Terrible onboarding experience", "body": "Worst experience so far, nobody replied for 4 days. Fix this complaint immediately."},
+  {"id": "ev-18", "from": "spam1@promo.biz", "subject": "Buy 10,000 SEO backlinks today", "body": "Buy followers and crypto giveaway! Click now to win a prize and boost SEO backlinks."},
+  {"id": "ev-19", "from": "spam2@promo.biz", "subject": "Cheap traffic generator", "body": "Crypto giveaway! Win a prize with 50,000 guaranteed visitors!"},
+  {"id": "ev-20", "from": "u20@biz.com", "subject": "Quick check-in", "body": "Just checking if you are open this Friday for a quick general chat."}
+]

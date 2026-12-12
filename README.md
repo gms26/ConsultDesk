@@ -1,33 +1,51 @@
 # ConsultDesk
 
-A simple 3-part consulting app for **Brilliant Directories** agencies.
+One consulting workspace with 3 connected parts for **Brilliant Directories** agencies. Built with strict language separation per part and a single shared Knowledge Brain API.
 
-## Architecture (3 Connected Parts)
+## The 3 Parts
 
-1. **`part1-knowledge-brain/` (Python + FastAPI — Port 8001)**
-   - Loads Brilliant Directories help center articles from `https://support.brilliantdirectories.com/support/sitemap.xml`
-   - Searches matching articles, fetches & caches content on demand, and answers questions with clickable source links (`GET /search`, `POST /ask`)
-2. **`part2-inbox-agent/` (TypeScript + Next.js — Port 3000)**
-   - Unified web UI for all 3 parts + Inbox Agent API (`POST /api/inbox/analyze`)
-   - Reads customer emails, detects email type & urgency, **calls Part 1 API** (`POST http://localhost:8001/ask`) for BD knowledge (no duplicated search code), and writes a draft reply
-3. **`part3-meeting-scope/` (Python + FastAPI — Port 8003)**
-   - Reads meeting transcripts, **calls Part 1 API** (`POST http://localhost:8001/ask`) to verify BD features (no duplicated search code), and generates Project Scope, Time Estimate, and Client Proposal (`POST /generate`)
+1. **Part 1 — Knowledge Brain (`part1-knowledge-brain/`, Python + FastAPI, Port `8001`)**
+   - Crawls Brilliant Directories help center articles from `https://support.brilliantdirectories.com/support/sitemap.xml` (`1,559` articles indexed, `10,616` chunks in local ChromaDB, `4,393` image records in SQLite).
+   - Answers questions with source links, confidence scores, and `"I don't know"` + SQLite human task creation when confidence is low.
+   - Built-in FastAPI chat UI at `http://localhost:8001/chat`.
 
-## Setup
+2. **Part 2 — Inbox Agent (`part2-inbox-agent/`, TypeScript Strict + Next.js, Port `3000`)**
+   - Reads customer emails (`data/emails.json`), classifies into 9 types + priority + reason, calls **Part 1 `/ask`** for product facts (no duplicate search code), and drafts replies.
+   - Inbox Review UI at `http://localhost:3000/inbox` (and unified 3-tab UI at `http://localhost:3000`) with Approve / Edit & Send / Reject / Human Expert actions, learning from past approved/edited examples in SQLite (`node:sqlite`), and the Rule of 20 simulated auto-send.
 
-1. Open `.env` (copied from `.env.example`) and add your keys:
-   - `GEMINI_API_KEY=...` (real work)
-   - `GROQ_API_KEY=...` (real work)
-   - `ANTHROPIC_API_KEY=` (leave empty for **Dummy/Mock Claude mode**; paste your key later and restart to enable live Claude with zero code changes)
-2. Never commit `.env` (already in `.gitignore`).
+3. **Part 3 — Meeting to Scope (`part3-meeting-scope/`, Python + FastAPI, Port `8003`)**
+   - 6-agent pipeline that splits long transcripts, extracts requirements with speaker/line proof, checks each requirement against **Part 1 `/ask`**, writes a Scope of Work + task hours + clean client proposal, runs QA checks, and tracks follow-up diffs against approved Meeting 1 scopes.
+   - Web UI at `http://localhost:8003`.
 
-## Run Everything with One Command
+## One-Command Run
 
 ```bash
 python start.py
 ```
 
-Then open:
-- **App UI:** http://localhost:3000
-- **Part 1 Swagger Docs:** http://localhost:8001/docs
-- **Part 3 Swagger Docs:** http://localhost:8003/docs
+- Part 1 Chat & API: http://localhost:8001/chat (`/docs` for Swagger)
+- Part 2 Inbox Review & Main UI: http://localhost:3000/inbox (`/`)
+- Part 3 Meeting to Scope UI: http://localhost:8003 (`/docs` for Swagger)
+
+## `.env` Setup
+
+1. Copy `.env.example` to `.env` (never commit `.env`):
+   ```bash
+   cp .env.example .env
+   ```
+2. Add your real `GEMINI_API_KEY` and `GROQ_API_KEY`.
+3. Keep `ANTHROPIC_API_KEY=` empty to run Claude in **DUMMY / MOCK** mode (clearly labeled in UI/API). Paste your Claude key later and restart to enable real Claude with zero code changes.
+
+## Folder Structure
+
+```text
+ConsultDesk/
+├── .env.example              # API key & port template (keys kept empty)
+├── .gitignore                # Excludes .env, *.db, cache/data, node_modules, .next
+├── start.py                  # One-command launcher for all 3 parts
+├── README.md / DESIGN.md / EVALS.md / AI_LOG.md
+├── part1-knowledge-brain/    # Python + FastAPI + ChromaDB + SQLite
+├── part2-inbox-agent/        # TypeScript strict + Next.js + node:sqlite
+├── part3-meeting-scope/      # Python + FastAPI (6-agent pipeline) + SQLite
+└── eval/                     # Eval datasets (20+ per part) & run_eval.py
+```

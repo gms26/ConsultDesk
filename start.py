@@ -91,13 +91,13 @@ def main() -> None:
         )
         procs.append(("Part 2 (Inbox Agent UI)", p2))
 
+        announced_exit: set[str] = set()
         while True:
             for name, proc in procs:
                 code = proc.poll()
-                if code is not None:
-                    print(f"[ConsultDesk] {name} exited unexpectedly with code {code}.")
-                    stop_processes(procs)
-                    sys.exit(code or 1)
+                if code is not None and name not in announced_exit:
+                    announced_exit.add(name)
+                    print(f"[ConsultDesk] {name} stopped with code {code}. Other services stay running.")
             time.sleep(1)
     except KeyboardInterrupt:
         stop_processes(procs)

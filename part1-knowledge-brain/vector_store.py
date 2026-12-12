@@ -113,6 +113,55 @@ def upsert_article_chunks(
     return len(chunks)
 
 
+def upsert_batch_chunks(items: list[dict]) -> int:
+    """
+    Embed and upsert chunks for a batch of articles in ONE embedding call
+    instead of invoking the embedding model once per article.
+    Each item: {article_url, article_id, title, headings, text}.
+    """
+    if not items:
+        return 0
+
+    all_ids: list[str] = []
+    all_docs: list[str] = []
+    all_metas: list[dict] = []
+    urls_to_clear: list[str] = []
+
+    for item in items:
+        chunks = chunk_text(item["text"])
+        if not chunks:
+            continue
+        urls_to_clear.append(item["article_url"])
+        heading_prefix = f"Title: {item['title']}"
+        headings = item.get("headings") or []
+        if headings:
+            heading_prefix += "\nHeadings: " + " | ".join(headings[:8])
+
+        for i, chunk in enumerate(chunks):
+            all_ids.append(f"{item['article_id']}::chunk_{i}")
+            all_docs.append(f"{heading_prefix}\n\n{chunk}")
+            all_metas.append(
+                {
+                    "article_url": item["article_url"],
+                    "article_id": item["article_id"],
+                    "article_title": item["title"],
+                    "chunk_index": i,
+                }
+            )
+
+    if not all_docs:
+        return 0
+
+    with _CHROMA_LOCK:
+        embeddings = _get_embedder()(all_docs)
+        col = _get_collection()
+        for url in urls_to_clear:
+            col.delete(where={"article_url": url})
+        col.upsert(ids=all_ids, documents=all_docs, embeddings=embeddings, metadatas=all_metas)
+
+    return len(all_docs)
+
+
 def query_chunks(query: str, n_results: int = 6) -> list[dict]:
     with _CHROMA_LOCK:
         col = _get_collection()
