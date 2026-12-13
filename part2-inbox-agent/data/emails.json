@@ -4,5 +4,299 @@
     "from": "sarah@localbizhub.com",
     "subject": "Sending monthly newsletter to all members",
     "body": "Hi team, we want to send a monthly newsletter to our active members on Brilliant Directories. Can we send a mass email campaign using Brilliant Directories, and how does it work?"
+  },
+  {
+    "id": "email-002",
+    "from": "marcus@cityguidepro.com",
+    "subject": "How to set up email forwarders for staff",
+    "body": "Hello support, we want incoming emails sent to info@cityguidepro.com to forward to our team Gmail addresses. How do email forwarders work inside Brilliant Directories?"
+  },
+  {
+    "id": "email-003",
+    "from": "elena@petcarelist.com",
+    "subject": "Creating mailbox accounts in Domain Manager",
+    "body": "Hi, I need to create two custom @petcarelist.com email accounts inside our admin area. Where do I find Mailboxes in Domain Manager and what do I need connected first?"
+  },
+  {
+    "id": "email-004",
+    "from": "david@homeproindex.com",
+    "subject": "Importing 150 service categories via CSV",
+    "body": "Hi team, we have a spreadsheet with 150 top-level and sub-level categories. How do we format and import categories using a CSV file in Brilliant Directories?"
+  },
+  {
+    "id": "email-005",
+    "from": "nina@wellnessfinder.org",
+    "subject": "CSV member import avoiding duplicate or conflicting names",
+    "body": "Hello, we are ready to bulk import 600 practitioner profiles via CSV. How do we import members using the CSV template without causing conflicting listing or file name errors?"
+  },
+  {
+    "id": "email-006",
+    "from": "omar@tradeportal.co",
+    "subject": "Exporting member list and email addresses",
+    "body": "Can we export all our paid directory members along with their signup dates and contact details into a spreadsheet from the admin dashboard?"
+  },
+  {
+    "id": "email-007",
+    "from": "claire@artisanmarket.net",
+    "subject": "Connecting an existing Stripe account",
+    "body": "Hi, we already have a verified Stripe business account. Which API keys or credentials do we need from Stripe and where do we paste them in Brilliant Directories?"
+  },
+  {
+    "id": "email-008",
+    "from": "trevor@legalnetwork.io",
+    "subject": "Setting up automatic recurring member billing",
+    "body": "We want our monthly and annual membership tiers to renew automatically on member credit cards. How does Stripe recurring billing work in Brilliant Directories?"
+  },
+  {
+    "id": "email-009",
+    "from": "priya@venueboard.com",
+    "subject": "Creating free and paid membership plans",
+    "body": "Hello, could you walk me through creating a Free Basic plan alongside a Gold Paid plan with different post limits in Finance > Membership Plans?"
+  },
+  {
+    "id": "email-010",
+    "from": "benjamin@ruralservices.org",
+    "subject": "Connecting our live custom domain via CNAME",
+    "body": "We bought our domain at GoDaddy and want to point it to our Brilliant Directories site. What DNS records or CNAME changes are required in Domain Manager?"
+  },
+  {
+    "id": "email-011",
+    "from": "hana@medclinicindex.com",
+    "subject": "Enabling SSL HTTPS certificate on live domain",
+    "body": "Our custom domain is now resolving, but visitors see a Not Secure warning. How do we install or activate SSL security so our directory loads on https://?"
+  },
+  {
+    "id": "email-012",
+    "from": "carlos@autocarehub.com",
+    "subject": "Adding custom fields to member signup form",
+    "body": "Hi team, we want members to enter their state license number during registration. How do we edit the member signup form and add a custom field?"
+  },
+  {
+    "id": "email-013",
+    "from": "tessa@travelstayson.com",
+    "subject": "Setting up Google Maps API keys for search",
+    "body": "Can you share the steps to generate Google Maps API keys and add them in General Settings so location autocomplete and map pins work on search results?"
+  },
+  {
+    "id": "email-014",
+    "from": "kevin@fitcoachdir.com",
+    "subject": "Creating 50% off promo coupon codes",
+    "body": "We are running a launch promotion next week. How do I create a 50% discount promo code that members can enter at checkout?"
+  },
+  {
+    "id": "email-015",
+    "from": "lauren@buildpros.com",
+    "subject": "Email forwarders stopped delivering messages",
+    "body": "Urgent problem: all of our email forwarders stopped delivering incoming inquiries two hours ago and our bounce logs are showing an SMTP 500 error."
+  },
+  {
+    "id": "email-016",
+    "from": "jonah@techvendors.io",
+    "subject": "Search results page crashes when filtering categories",
+    "body": "Bug report: whenever any visitor selects two sub-categories on the member search page and clicks Search, the page returns a blank screen with a PHP fatal error."
+  },
+  {
+    "id": "email-017",
+    "from": "maya@craftstudios.co",
+    "subject": "Uploaded member profile logos not appearing",
+    "body": "Members report that when they upload a PNG profile photo in their dashboard, the cropper completes but the public listing still shows a broken image icon."
+  },
+  {
+    "id": "email-018",
+    "from": "victor@dentalguide.us",
+    "subject": "Stripe checkout spins endlessly on live site",
+    "body": "Urgent bug: new paid signups cannot complete payment today. After entering valid card details on the Stripe form, the spinner runs forever and no subscription is created."
+  },
+  {
+    "id": "email-019",
+    "from": "anita@musicteachers.org",
+    "subject": "CSV member import throws encoding error on row 42",
+    "body": "I uploaded our member CSV file following the template, but the importer stops at row 42 with an invalid UTF-8 character error even after re-saving from Excel."
+  },
+  {
+    "id": "email-020",
+    "from": "greg@landscapers.biz",
+    "subject": "Location map shows For development purposes only watermark",
+    "body": "Our homepage search map started showing a dark overlay saying For development purposes only and address autocomplete stopped suggesting cities."
+  },
+  {
+    "id": "email-021",
+    "from": "sophia@bridalvendors.com",
+    "subject": "New lead notification emails delayed and landing in spam",
+    "body": "Over the last three days, match lead emails sent to our paid members are either delayed by 4 hours or going straight into Gmail Spam folders."
+  },
+  {
+    "id": "email-022",
+    "from": "rachel@finplanlist.com",
+    "subject": "Charged twice for annual directory renewal",
+    "body": "Please check our billing account urgently. Our corporate Visa ending in 4821 was charged twice for $1,450 on December 10 for the same annual renewal."
+  },
+  {
+    "id": "email-023",
+    "from": "thomas@eurobizdir.eu",
+    "subject": "Need PDF VAT invoice for December payment",
+    "body": "Hello billing team, our accounting department needs the official PDF invoice showing our VAT tax ID for last week's license payment."
+  },
+  {
+    "id": "email-024",
+    "from": "meghan@salonbook.co",
+    "subject": "Refund status after cancelling monthly subscription",
+    "body": "We cancelled our monthly plan yesterday within the 7-day window. Can you confirm the refund has been processed and when the funds will appear on our card?"
+  },
+  {
+    "id": "email-025",
+    "from": "daniel@freighthub.net",
+    "subject": "Update credit card before upcoming renewal",
+    "body": "Our company Amex expired this month and we need to put a new MasterCard on file so our platform hosting does not get interrupted on the 15th."
+  },
+  {
+    "id": "email-026",
+    "from": "fiona@tutorconnect.ca",
+    "subject": "Prorated billing credit after plan downgrade",
+    "body": "We downgraded from the VIP Add-Ons plan to the monthly starter tier mid-cycle. Will the unused balance be applied as a credit on next month's invoice?"
+  },
+  {
+    "id": "email-027",
+    "from": "henry@roofingpros.us",
+    "subject": "Renewal invoice marked past due even though card is active",
+    "body": "We received an automated past-due billing notice this morning, yet our bank says there was no attempt or hold on our card. Can you re-run the charge?"
+  },
+  {
+    "id": "email-028",
+    "from": "olivia@vetfinder.org",
+    "subject": "Locked out of admin account and password reset missing",
+    "body": "Urgent: my admin login says invalid password after too many attempts, and clicking Forgot Password does not send any reset email to my inbox."
+  },
+  {
+    "id": "email-029",
+    "from": "samir@consultboard.com",
+    "subject": "Transfer primary account owner email address",
+    "body": "Our previous marketing manager left the company. How can we change the primary account owner email and billing contact to samir@consultboard.com?"
+  },
+  {
+    "id": "email-030",
+    "from": "paula@eventplanners.co",
+    "subject": "Create limited staff admin login for moderator",
+    "body": "We hired a part-time listing moderator and want to give them their own admin login without access to Finance or Domain settings. Where do we add staff roles?"
+  },
+  {
+    "id": "email-031",
+    "from": "derek@realtymatch.io",
+    "subject": "Lost phone for 2FA two-factor login",
+    "body": "My phone was replaced over the weekend so I no longer have my authenticator app codes to log into my directory admin account. How do I reset 2FA?"
+  },
+  {
+    "id": "email-032",
+    "from": "grace@yogalist.net",
+    "subject": "Close our old staging test account cleanly",
+    "body": "We finished launching our main production directory and want to close and archive our unused sandbox account #BD-90412 so no renewal happens."
+  },
+  {
+    "id": "email-033",
+    "from": "ethan@digitalagency.io",
+    "subject": "Agency bulk pricing for 5 client directories",
+    "body": "Our web agency plans to build 5 separate niche directories on Brilliant Directories over the next 6 months. Do you offer volume agency pricing or multi-site discounts?"
+  },
+  {
+    "id": "email-034",
+    "from": "natalie@greenvendor.com",
+    "subject": "Monthly vs annual vs lifetime license pricing",
+    "body": "Could you send a clear breakdown of your current monthly, annual, and lifetime plan pricing and whether paid add-ons are included or priced separately?"
+  },
+  {
+    "id": "email-035",
+    "from": "rohit@b2bmarket.in",
+    "subject": "Custom quote for migrating 8,000 WordPress listings",
+    "body": "We currently run a slow WordPress GeoDirectory site with 8,000 listings and custom fields. How much would your team charge for a done-for-you data migration?"
+  },
+  {
+    "id": "email-036",
+    "from": "chloe@craftbrewdir.com",
+    "subject": "Cost of VIP Add-Ons bundle vs single add-on",
+    "body": "We only need Multi-Member Manager and Easy Coupon Codes right now. Is it cheaper to purchase those two add-ons individually or get the VIP Add-Ons Club?"
+  },
+  {
+    "id": "email-037",
+    "from": "arthur@medtechhub.com",
+    "subject": "Enterprise dedicated hosting and SLA pricing",
+    "body": "Our healthcare compliance team requires isolated server resources and a 99.9% SLA. Do you have an enterprise pricing tier and what is the monthly cost?"
+  },
+  {
+    "id": "email-038",
+    "from": "zoe@designindex.co",
+    "subject": "Feature request: built-in dark mode toggle",
+    "body": "Our creative members keep asking for a dark theme option. Could you add an automatic light/dark mode toggle in Design Settings for visitors?"
+  },
+  {
+    "id": "email-039",
+    "from": "liam@leadflowhq.com",
+    "subject": "Feature suggestion: native Slack lead alerts",
+    "body": "Feature request: it would be awesome if Brilliant Directories could post a native Slack message to our channel whenever a high-value lead is submitted."
+  },
+  {
+    "id": "email-040",
+    "from": "amara@coachatlas.com",
+    "subject": "Wish list: AI member bio writer during onboarding",
+    "body": "Many of our members leave their profile bio blank. Please consider adding an optional AI bio assistant button right on the member signup profile step."
+  },
+  {
+    "id": "email-041",
+    "from": "noah@homeservicehub.com",
+    "subject": "Suggestion: built-in WhatsApp lead notifications",
+    "body": "Our contractors check WhatsApp faster than email. Could you add a native WhatsApp alert integration alongside SMS/email when a new quote request arrives?"
+  },
+  {
+    "id": "email-042",
+    "from": "irene@chamberpro.org",
+    "subject": "Feature request: two-way QuickBooks Online sync",
+    "body": "Feature idea: we would love a native two-way sync between BD membership invoices and QuickBooks Online so our bookkeeper does not have to export CSVs every week."
+  },
+  {
+    "id": "email-043",
+    "from": "scott@contractorhub.us",
+    "subject": "Escalation: 4 days with zero reply on live site outage",
+    "body": "This delay is completely unacceptable. Our live DNS ticket has been open for 4 days with zero response and our directory is losing paying customers. Escalate this complaint immediately."
+  },
+  {
+    "id": "email-044",
+    "from": "barbara@artdirectory.com",
+    "subject": "Unacceptable: custom CSS wiped after platform update",
+    "body": "I am furious that yesterday's update overwrote our homepage header layout without warning. Nobody warned us and I expect a senior manager to review this complaint."
+  },
+  {
+    "id": "email-045",
+    "from": "kenneth@lawyerguide.com",
+    "subject": "Very disappointed with onboarding call no-show",
+    "body": "Worst onboarding experience I have had. We waited 30 minutes on Zoom for our scheduled kickoff call and nobody joined or emailed us afterward."
+  },
+  {
+    "id": "email-046",
+    "from": "vanessa@petservices.co",
+    "subject": "Complaint: ticket closed twice without fixing the bug",
+    "body": "Your billing and support handoff is frustrating—my ticket about broken member signups was marked Solved twice without anyone testing the form. This needs management attention."
+  },
+  {
+    "id": "email-047",
+    "from": "deals@rankboost-seo.biz",
+    "subject": "Buy 10,000 DA90 backlinks and 50k guaranteed visitors",
+    "body": "URGENT OFFER: Skyrocket your Google ranking overnight! Buy 10,000 SEO backlinks + 50,000 targeted visitors for just $49. Limited crypto giveaway bonus inside, click now!"
+  },
+  {
+    "id": "email-048",
+    "from": "airdrop@token-claim-vip.xyz",
+    "subject": "Claim your $5,000 Web3 partner airdrop prize today",
+    "body": "Congratulations! Your domain was selected for our exclusive crypto giveaway. Connect your wallet before midnight to claim followers, free tokens, and instant rewards."
+  },
+  {
+    "id": "email-049",
+    "from": "podcast@saasfounders.fm",
+    "subject": "Podcast guest invitation for next month",
+    "body": "Hi team, I host the SaaS Builders Podcast and would love to invite your co-founder for a 25-minute interview in January about bootstrapping directory marketplaces."
+  },
+  {
+    "id": "email-050",
+    "from": "alex@partneragency.com",
+    "subject": "Reschedule Friday partner check-in call",
+    "body": "Hey team, quick note to check if we can move our Friday general partner catch-up call to Tuesday at 2 PM EST instead. Thanks!"
   }
 ]
