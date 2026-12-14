@@ -332,11 +332,19 @@ def generate_scope(req: ScopeRequest) -> dict[str, Any]:
             checked_reqs=checked_reqs,
             scope_of_work=scope_data.get("scope_of_work", {}),
             provider=req.provider,
+            previous_approved=previous_approved,
+            followup_of=followup_id or None,
+            followup_diff=scope_data.get("followup_diff"),
         )
     except Exception as exc:
         return _fail_run(4, "Agent 4: Estimate Tasks", str(exc), {"requirements": checked_reqs, "scope_of_work": scope_data.get("scope_of_work", {}), "sources": sources})
 
     estimate_data: dict[str, Any] = res4["data"]
+    budget_risk_note = str(estimate_data.get("budget_risk_note", "")).strip()
+    if budget_risk_note:
+        sow_open = scope_data.setdefault("scope_of_work", {}).setdefault("open_questions", [])
+        if budget_risk_note not in sow_open:
+            sow_open.append(f"Budget / Timeline Risk: {budget_risk_note}")
     db.log_agent_step(
         run_id=run_id,
         meeting_id=meeting_id,
@@ -417,6 +425,8 @@ def generate_scope(req: ScopeRequest) -> dict[str, Any]:
         "time_estimate": {
             "total_hours": total_hours,
             "timeline_weeks": estimate_data.get("timeline_weeks", "TBD"),
+            "budget_risk_note": budget_risk_note,
+            "followup_calculation": estimate_data.get("followup_calculation"),
             "breakdown": [
                 {"phase": t.get("task", ""), "hours": t.get("hours", 0), "notes": t.get("reason", "")}
                 for t in tasks

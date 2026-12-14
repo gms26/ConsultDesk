@@ -125,6 +125,8 @@
           <div><h3>Changed Points</h3><ul id="fuChanged"></ul></div>
           <div><h3>New Points</h3><ul id="fuNew"></ul></div>
           <div><h3>Removed Points</h3><ul id="fuRemoved"></ul></div>
+          <div><h3>Unchanged Points</h3><ul id="fuUnchanged"></ul></div>
+          <div><h3>Optional / Future Work</h3><ul id="fuOptional"></ul></div>
           <div><h3>Out of Scope (Extra Quote Needed)</h3><ul id="fuExtra"></ul></div>
         </div>
       </div>
@@ -307,6 +309,8 @@
           renderList('fuChanged', fu.changed_points);
           renderList('fuNew', fu.new_points);
           renderList('fuRemoved', fu.removed_points);
+          renderList('fuUnchanged', fu.unchanged_points);
+          renderList('fuOptional', (fu.optional_points && fu.optional_points.length) ? fu.optional_points : fu.out_of_scope_extra_quote);
           renderList('fuExtra', fu.out_of_scope_extra_quote);
         }
 
@@ -321,7 +325,9 @@
 
         // Tasks
         const te = d.time_estimate || {};
-        document.getElementById('hoursBadge').innerText = `${te.total_hours || 0} hrs • ${te.timeline_weeks || 'TBD'}`;
+        const fc = te.followup_calculation;
+        const fcText = fc && fc.formula ? ` (${fc.formula})` : '';
+        document.getElementById('hoursBadge').innerText = `${te.total_hours || 0} hrs${fcText} • ${te.timeline_weeks || 'TBD'}`;
         document.getElementById('tasksBody').innerHTML = (d.tasks || []).map(t => `
           <tr>
             <td><strong>${t.task}</strong></td>

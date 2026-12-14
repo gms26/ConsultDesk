@@ -119,18 +119,18 @@ def _call_claude(prompt: str, system: str, dummy_fallback: str | None = None) ->
 
 def _post_with_429_retry(url: str, *, headers: dict, json: dict, timeout: float = 45.0) -> httpx.Response:
     """Retry HTTP 429 rate limits briefly before raising an error."""
-    for attempt in range(3):
+    for attempt in range(4):
         resp = httpx.post(url, headers=headers, json=json, timeout=timeout)
-        if resp.status_code != 429 or attempt == 2:
+        if resp.status_code != 429 or attempt == 3:
             return resp
         retry_after = resp.headers.get("retry-after", "")
-        wait_s = 5.0 * (attempt + 1)
+        wait_s = 6.0 * (attempt + 1)
         m = re.search(r"try again in\s+([0-9.]+)s", resp.text, re.I)
         if m:
-            wait_s = max(float(m.group(1)) + 1.5, 3.0)
+            wait_s = max(float(m.group(1)) + 2.0, 4.0)
         elif retry_after.replace(".", "", 1).isdigit():
-            wait_s = max(float(retry_after) + 1.0, 3.0)
-        time.sleep(min(wait_s, 30.0))
+            wait_s = max(float(retry_after) + 1.5, 4.0)
+        time.sleep(min(wait_s, 45.0))
     return resp
 
 
@@ -177,26 +177,30 @@ def _call_groq(prompt: str, system: str) -> dict:
     if not _is_real_key(api_key):
         raise ValueError("GROQ_API_KEY is missing in .env. Please add it or switch provider.")
 
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.2,
+    }
+    if "gpt-oss" in model:
+        payload["reasoning_effort"] = "low"
+
     resp = _post_with_429_retry(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
-        json={
-            "model": model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-        },
+        json=payload,
         timeout=45.0,
     )
     if not resp.is_success:
         raise RuntimeError(f"Groq API error ({resp.status_code}): {resp.text[:400]}")
     data = resp.json()
-    text = data["choices"][0]["message"]["content"].strip()
+    text = (data["choices"][0]["message"].get("content") or "").strip()
     usage = data.get("usage", {})
     return {
         "text": text,

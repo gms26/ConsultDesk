@@ -55,7 +55,7 @@ flowchart LR
 
 - **Real SMTP/Gmail email sending**: Dropped to eliminate credential risk and accidental emails during review; Part 2 clearly displays **`[SIMULATED SEND ONLY]`**.
 - **Cloud vector databases (Pinecone / Qdrant Cloud) & Postgres**: Dropped to keep setup zero-config and local-first (`ChromaDB` + `SQLite` + `node:sqlite`) under a tight deadline.
-- **Live audio/video transcription**: Dropped so Part 3 focuses cleanly on structured text transcripts (`data/transcripts.json`), keeping the pipeline deterministic and fast to review.
+- **Live audio/video transcription**: Dropped; no audio recording was done — Part 3 uses 3 written role-play Q&A meeting transcripts (`data/transcripts.json`), keeping the pipeline deterministic and easy to review.
 - **Complex agent orchestration frameworks (LangGraph / CrewAI)**: Dropped in favor of 6 plain typed Python functions in `agents.py` so every prompt, input, and output can be read top-to-bottom in a live review.
 - **Crawling category/folder pages as documents**: Dropped to avoid noisy navigation boilerplate in embeddings; category/folder URLs are stored only in `sitemap_structure.json`.
 
@@ -64,7 +64,7 @@ flowchart LR
 ## 5. Model Choices & Claude Dummy Design
 
 - **Claude (`claude-sonnet-4-20250514`) as main model, kept in Dummy Mode**: Because no Anthropic credits are available right now, leaving `ANTHROPIC_API_KEY=` empty in `.env` triggers clearly labeled `[DUMMY CLAUDE]` mock responses across Parts 1, 2, and 3. As soon as a real key is pasted into `.env`, all three parts switch to the Anthropic Messages API with **zero code changes**.
-- **Gemini (`gemini-2.5-flash`) and Groq (`llama-3.3-70b-versatile`) for real work**: Both are called via plain HTTP (`httpx` in Python, `fetch` in TypeScript) with strict error surfacing — if a real provider key is missing or fails, the app **never** silently falls back to dummy mode.
+- **Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-20b`) for real work**: Both are called via plain HTTP (`httpx` in Python, `fetch` in TypeScript) with strict error surfacing — if a real provider key is missing or fails, the app **never** silently falls back to dummy mode.
 - **All keys in root `.env` only**: Loaded via `python-dotenv` in Parts 1 & 3 and `src/lib/config.ts` in Part 2.
 
 ---
@@ -94,5 +94,5 @@ flowchart LR
 ## 8. Next Work
 
 1. Add real `GEMINI_API_KEY` and `GROQ_API_KEY` in `.env` and run `python eval/run_eval.py` to populate live model comparison numbers in `EVALS.md`.
-2. Add your 50 customer emails (`part2-inbox-agent/data/emails.json` + `true_labels.json`) and 3 real meeting transcripts (`part3-meeting-scope/data/transcripts.json`).
+2. Loaded `50` customer emails (`part2-inbox-agent/data/emails.json` + `true_labels.json`) and `3` written role-play meeting transcripts (`part3-meeting-scope/data/transcripts.json`, no audio recording done).
 3. Retry the 1 remaining sitemap URL (`12000030833-800-essential-business-categories`) or add `ANTHROPIC_API_KEY` when Claude credits are ready.

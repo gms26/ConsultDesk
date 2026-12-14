@@ -6,7 +6,7 @@ One app with 3 connected parts for **Brilliant Directories** consulting.
 
 1. **Part 1 — Knowledge Brain (`part1-knowledge-brain/`, Python + FastAPI, `:8001`)**: Indexes Brilliant Directories docs (`support.brilliantdirectories.com/support/sitemap.xml`) into SQLite + local ChromaDB; answers questions with source links, confidence scores, and `"I don't know"` human tasks (`http://localhost:8001/chat`).
 2. **Part 2 — Inbox Agent (`part2-inbox-agent/`, TypeScript strict + Next.js, `:3000`)**: Classifies emails into 9 types, calls Part 1 `/ask`, drafts replies, logs edits/approvals in `node:sqlite`, learns from past examples, and runs Rule-of-20 simulated auto-send (`http://localhost:3000/inbox`).
-3. **Part 3 — Meeting to Scope (`part3-meeting-scope/`, Python + FastAPI, `:8003`)**: 6-agent pipeline that extracts requirements with speaker/line proof, checks Part 1 `/ask`, estimates hours, writes clean client proposals, checks QA, and compares follow-up meetings (`http://localhost:8003`).
+3. **Part 3 — Meeting to Scope (`part3-meeting-scope/`, Python + FastAPI, `:8003`)**: 6-agent pipeline that reads written role-play meeting transcripts (no audio recording done), extracts requirements with speaker/line proof, checks Part 1 `/ask`, estimates hours, writes clean client proposals, checks QA, and compares follow-up meetings (`http://localhost:8003`).
 
 ## Run & Timing
 

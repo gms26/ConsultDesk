@@ -19,7 +19,7 @@ Python (with type hints) + FastAPI service that turns meeting transcripts into a
 
 ## Transcript File Format (`data/transcripts.json`)
 
-Ships with 1 small sample (`meeting-001`). Add your 3 real meetings here, setting `"followup_of": "meeting-001"` on Meeting 3:
+Stores written role-play meeting transcripts (`meeting-001` to `meeting-003`; no audio recording done), setting `"followup_of": "meeting-001"` on Meeting 3:
 
 ```json
 [
